@@ -291,112 +291,104 @@
   </header>
 
   <nav class="tabs">
-    <div class="tab active" data-tab="amir">&#128100; Amir Tafreshi</div>
+    <div class="tab active" data-tab="xml">&#128194; XML / CFDIs</div>
+    <div class="tab" data-tab="polizas">&#128221; P&oacute;lizas</div>
+    <div class="tab" data-tab="periodos">&#128197; Periodos</div>
   </nav>
 
   <main>
 
-    <div class="view active" data-view="amir">
-
-      <div class="card" style="margin-bottom:12px;padding:16px 24px;background:linear-gradient(135deg,#002855 0%,#185fa5 100%);border-radius:var(--radius)">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-          <div>
-            <div style="font-size:18px;font-weight:700;color:#fff">&#128100; Amir Tafreshi</div>
-            <div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:2px">Persona F&iacute;sica &middot; Arrendamiento (Cap. III LISR) &middot; RFC: TAAM810706S72</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <label style="font-size:12px;color:rgba(255,255,255,.8);font-weight:600">Per&iacute;odo:</label>
-            <input type="month" id="amirPeriodo" style="padding:8px 12px;border:none;border-radius:8px;font-size:13px;font-weight:600;background:rgba(255,255,255,.15);color:#fff;cursor:pointer" oninput="amirPeriodoChange()">
-            <span id="amirPeriodoLabel" style="font-size:12px;color:rgba(255,255,255,.6)"></span>
-          </div>
+    <!-- ══ TAB: XML / CFDIs ══ -->
+    <div class="view active" data-view="xml">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+          <span style="font-size:14px;font-weight:700;color:var(--text)">&#128194; XML / CFDIs</span>
+          <select id="xmlEmpresaSel" onchange="xmlOnEmpresaChange(this.value)" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;min-width:200px">
+            <option value="">&mdash; Empresa / Entidad &mdash;</option>
+          </select>
+        </div>
+        <div id="xmlDropZone" style="border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:var(--bg);margin-bottom:14px" onclick="document.getElementById('xmlFileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="event.preventDefault();this.style.borderColor='var(--border)';xmlHandleExcel(event.dataTransfer.files[0])">
+          <div style="font-size:32px;margin-bottom:8px">&#128194;</div>
+          <p style="color:var(--muted);font-size:13px">Arrastra XML &middot; ZIP &middot; Excel aqu&iacute;<br>o <strong style="color:var(--accent)">haz clic para seleccionar</strong></p>
+          <p style="font-size:11px;color:var(--border);margin-top:6px">CFDI 3.3 y 4.0 &middot; m&uacute;ltiples archivos</p>
+        </div>
+        <input type="file" id="xmlFileInput" multiple accept=".xml,.zip,.xlsx,.xls" style="display:none" onchange="xmlHandleExcel(this.files[0]);this.value=''">
+        <div id="xmlBufferCont"></div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label id="xmlPeriodoLabel" style="display:none;font-size:12px;color:var(--muted)">Per&iacute;odo:</label>
+          <input type="month" id="xmlPeriodoInput" style="display:none;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+          <button id="xmlBtnGuardar" onclick="xmlGuardarLote()" style="display:none;padding:9px 18px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer">&#128190; <span>Guardar en SIF</span></button>
         </div>
       </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:16px">
-        <button onclick="amirToggleXML()" class="proc-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
-          <span class="btn-title">Cargar XMLs</span><span class="btn-sub">XML &middot; ZIP &middot; Excel</span>
-        </button>
-        <button onclick="amirOpenPolizasSection()" class="proc-btn" id="btnPolizas">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span class="btn-title">Generar P&oacute;lizas</span><span class="btn-sub">Asientos contables</span>
-        </button>
-        <button onclick="amirAuxiliar()" class="proc-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span class="btn-title">Auxiliar T</span><span class="btn-sub">Libro Mayor</span>
-        </button>
-        <button onclick="amirBalanza()" class="proc-btn" id="btnBalanza">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span class="btn-title">Balanza</span><span class="btn-sub">Comprobaci&oacute;n</span>
-        </button>
-        <button onclick="amirEstados()" class="proc-btn" id="btnEstados">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          <span class="btn-title">Estados Financieros</span><span class="btn-sub">ER &middot; BG &middot; EFE</span>
-        </button>
-        <button onclick="amirContPAQ()" class="proc-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="btn-title">ContPAQ TXT</span><span class="btn-sub">Exportar p&oacute;lizas</span>
-        </button>
-      </div>
-
-      <div id="amirXMLPanel" style="display:none;margin-bottom:12px">
-        <div class="card" style="padding:16px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <h3 style="margin:0;color:var(--brand)">&#128228; Carga de XMLs &mdash; Amir Tafreshi</h3>
-            <button onclick="amirToggleXML()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--muted)">&#10005;</button>
-          </div>
-          <div id="amirDropZone" style="border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:var(--bg)" onclick="document.getElementById('amirFileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--brand)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="amirHandleDrop(event)">
-            <div style="font-size:32px;margin-bottom:8px">&#128193;</div>
-            <div style="font-weight:600;font-size:14px">Arrastra XML &middot; ZIP &middot; Excel</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">Soporta .xml .zip .xlsx</div>
-          </div>
-          <input type="file" id="amirFileInput" multiple accept=".xml,.zip,.xlsx,.xls" style="display:none" onchange="amirHandleFiles(this.files)">
-          <div id="amirXMLBuffer" style="margin-top:12px"></div>
-          <div style="margin-top:12px">
-            <button id="amirGuardarBtn" onclick="amirGuardarLote()" style="display:none;padding:10px 20px;border:none;border-radius:8px;background:#185fa5;color:#fff;font-weight:700;cursor:pointer">&#128190; Guardar Lote</button>
-          </div>
-          <div id="amirLotesHist" style="margin-top:16px"></div>
+      <div class="card" style="margin-top:12px">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">&#128203; Historial de Lotes</div>
+        <div id="xmlLotesCont"><p class="xml-hint">Selecciona una empresa para ver el historial.</p></div>
+        <div id="xmlLoteDetail" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px">CFDIs del lote</div>
+          <div id="xmlCfdisCont"></div>
         </div>
       </div>
+    </div>
 
-      <div id="amirResultados" style="display:none">
-        <div style="display:flex;gap:4px;margin-bottom:0;flex-wrap:wrap">
-          <button id="stab-polizas" onclick="amirSubTab('polizas')" style="padding:8px 16px;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-weight:600;background:var(--brand);color:#fff">&#128221; P&oacute;lizas</button>
-        </div>
-        <div id="subpanel-polizas" class="card" style="margin:0;border-radius:0 8px 8px 8px;padding:0;overflow:hidden">
-          <!-- Barra de acciones -->
-          <div style="background:#f0f5ff;border-bottom:1.5px solid #d0dff5;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <button onclick="amirGenerarPolizas()" id="btnEjecutarGenerar" style="display:flex;align-items:center;gap:8px;padding:9px 20px;border:none;border-radius:8px;background:#002855;color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:.15s" onmouseover="this.style.background='#185fa5'" onmouseout="this.style.background='#002855'">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              Ejecutar Generaci&oacute;n de P&oacute;lizas
-            </button>
-            <div style="width:1px;height:28px;background:#d0dff5"></div>
-            <button onclick="amirCargarPolizas()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid #d0dff5;border-radius:8px;background:#fff;color:#185fa5;font-weight:600;font-size:12px;cursor:pointer;transition:.15s" onmouseover="this.style.borderColor='#185fa5'" onmouseout="this.style.borderColor='#d0dff5'">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:14px;height:14px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
-              Actualizar lista
-            </button>
-            <span style="font-size:11px;color:#9ca3af;margin-left:auto">Base Efectivo &middot; Art.115 LISR</span>
+    <!-- ══ TAB: Pólizas ══ -->
+    <div class="view" data-view="polizas">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <span style="font-size:14px;font-weight:700">&#128221; P&oacute;lizas Contables</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="polizaFiltroEmpresa" onchange="cargarListaPolizas()" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px"><option value="">Empresa...</option></select>
+            <select id="polizaFiltroTipo" onchange="filtrarPolizas()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px"><option value="">Tipo...</option><option value="PI">PI</option><option value="PE">PE</option><option value="PD">PD</option></select>
+            <select id="polizaFiltroStatus" onchange="filtrarPolizas()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px"><option value="">Status...</option><option value="borrador">Borrador</option><option value="contabilizado">Contabilizado</option></select>
+            <button onclick="showPolizaNueva()" class="only-write" style="padding:7px 14px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;cursor:pointer">+ Nueva</button>
           </div>
-          <!-- Lista de pólizas -->
-          <div id="amirPolizasCont" style="padding:14px"><p style="color:var(--muted);font-size:13px">Selecciona el per&iacute;odo y ejecuta la generaci&oacute;n.</p></div>
         </div>
-        <div id="subpanel-balanza" class="card" style="margin:0;display:none;border-radius:0 8px 8px 8px"><div id="amirBalanzaCont"><p style="color:var(--muted);font-size:13px">Calcula la balanza primero.</p></div></div>
-        <div id="subpanel-estados" class="card" style="margin:0;display:none;border-radius:0 8px 8px 8px"><div id="amirEstadosCont"><p style="color:var(--muted);font-size:13px">Genera estados primero.</p></div></div>
-        <div id="subpanel-auxiliar" class="card" style="margin:0;display:none;border-radius:0 8px 8px 8px">
-          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
-            <select id="amirAuxCuenta" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;min-width:220px">
-              <option value="">&#8212; Todas las cuentas &#8212;</option>
-            </select>
-            <button onclick="amirVerAuxiliar()" style="padding:8px 16px;border:none;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer">&#128209; Ver Auxiliar</button>
-            <button onclick="amirAuxExcel()" style="padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--brand);font-weight:600;cursor:pointer;font-size:12px">&#128229; Excel</button>
-            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
-              <input type="checkbox" id="amirAuxSoloMovs" style="cursor:pointer"> Solo cuentas con movimientos
-            </label>
+        <div id="polizasListaCont"><p style="text-align:center;color:var(--muted);padding:30px">Selecciona una empresa para ver p&oacute;lizas.</p></div>
+      </div>
+      <!-- Modal nueva póliza -->
+      <div id="polizaModalNueva" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto">
+        <div style="background:var(--panel);border-radius:12px;padding:24px;width:100%;max-width:900px;margin:auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <span style="font-size:15px;font-weight:700">Nueva P&oacute;liza</span>
+            <button onclick="cerrarModalPoliza()" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted)">&#10005;</button>
           </div>
-          <div id="amirAuxCont"><p style="color:var(--muted);font-size:13px">Selecciona una cuenta o elige "Todas".</p></div>
+          <form id="polizaForm">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+              <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br><select id="polizaEmpresa" onchange="onEmpresaPolizaChange(this.value)" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"><option value="">Selecciona...</option></select></div>
+              <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Per&iacute;odo</label><br><select id="polizaPeriodo" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"><option value="">Selecciona empresa...</option></select></div>
+              <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Fecha</label><br><input type="date" id="polizaFecha" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+              <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Tipo</label><br><select id="polizaTipo" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"><option value="PD">PD &mdash; Diario</option><option value="PI">PI &mdash; Ingreso</option><option value="PE">PE &mdash; Egreso</option></select></div>
+            </div>
+            <div style="margin-bottom:14px"><label style="font-size:11px;font-weight:600;color:var(--muted)">Concepto</label><br><input type="text" id="polizaConcepto" placeholder="Descripci&oacute;n de la p&oacute;liza" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+            <div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <span style="font-size:12px;font-weight:600">Renglones</span>
+                <button type="button" onclick="agregarRenglon()" style="padding:5px 12px;border:none;border-radius:6px;background:var(--accent);color:#fff;font-weight:600;font-size:12px;cursor:pointer">+ Renglon</button>
+              </div>
+              <div id="polizaRenglonesLista"></div>
+              <div style="display:flex;gap:16px;justify-content:flex-end;font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+                <span>Debe: <strong id="polizaTotalDebe" style="color:var(--success)">0.00</strong></span>
+                <span>Haber: <strong id="polizaTotalHaber" style="color:var(--accent)">0.00</strong></span>
+                <span>Diferencia: <strong id="polizaDiferencia" style="color:var(--danger)">0.00</strong></span>
+              </div>
+            </div>
+            <div style="text-align:right"><button type="submit" style="padding:9px 20px;border:none;border-radius:8px;background:var(--success);color:#fff;font-weight:700;cursor:pointer;font-size:13px">&#128190; Guardar P&oacute;liza</button></div>
+          </form>
         </div>
       </div>
+    </div>
 
+    <!-- ══ TAB: Periodos ══ -->
+    <div class="view" data-view="periodos">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <span style="font-size:14px;font-weight:700">&#128197; Control de Periodos</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="periodoEmpresaSel" onchange="onPeriodoEmpresaChange()" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;min-width:180px"><option value="">Empresa...</option></select>
+            <select id="periodoAnioSel" onchange="onPeriodoEmpresaChange()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px"></select>
+          </div>
+        </div>
+        <div id="periodosPanelCont"><p style="color:var(--muted);font-size:13px">Selecciona empresa y ejercicio.</p></div>
+      </div>
     </div>
 
   </main>
@@ -414,7 +406,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.16.2';
+const APP_VERSION = '2026.12.16.3';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -545,6 +537,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     document.querySelectorAll('.view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === target); });
     if (target === 'xml') { initXmlTab(); }
     if (target === 'polizas') { cargarEmpresasEnSelectores(); }
+    if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
   });
 });
 
@@ -1804,6 +1797,30 @@ window.contabilizarLoteCompleto = async function contabilizarLoteCompleto(loteId
 
 // ==================== Periodos (Sprint 1 · Paso 1) ====================
 
+async function cargarEmpresasEnPeriodos() {
+  var selEmp  = document.getElementById('periodoEmpresaSel');
+  var selAnio = document.getElementById('periodoAnioSel');
+  if (!selEmp || !selAnio) return;
+  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto', {ascending:true});
+  if (!res.error && res.data) {
+    var html = '<option value="">Empresa...</option>';
+    res.data.forEach(function(e){ html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
+    selEmp.innerHTML = html;
+  }
+  var anioHoy = new Date().getFullYear();
+  var anioHtml = '';
+  for (var y = anioHoy + 1; y >= anioHoy - 3; y--) {
+    anioHtml += '<option value="' + y + '"' + (y === anioHoy ? ' selected' : '') + '>' + y + '</option>';
+  }
+  selAnio.innerHTML = anioHtml;
+}
+
+function onPeriodoEmpresaChange() {
+  var empId = parseInt(document.getElementById('periodoEmpresaSel').value);
+  var anio  = parseInt(document.getElementById('periodoAnioSel').value);
+  if (empId && anio) initPeriodosPanel(empId, anio);
+}
+
 var periodosState = { empresaId: null, anio: new Date().getFullYear() };
 
 window.initPeriodosPanel = async function initPeriodosPanel(empresaId, anio) {
@@ -1875,862 +1892,6 @@ setInterval(checkForUpdates, 5 * 60 * 1000); // cada 5 min
 // ==================== Init ====================
 bootstrapAuth();
 
-</script>
-<script>
-// ═══════════════════════════════════════════════════════════════
-// AMIR — Panel de Control (empresa_id = 6)
-// ═══════════════════════════════════════════════════════════════
-
-var AMIR_ID = 6;
-var _amirXMLbuffer = [];
-
-function amirPeriodoChange() {
-  var v = document.getElementById('amirPeriodo').value;
-  var MESES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  if (v) { var p = v.split('-'); document.getElementById('amirPeriodoLabel').textContent = MESES[parseInt(p[1])] + ' ' + p[0]; }
-}
-function amirGetPeriodo() {
-  var v = document.getElementById('amirPeriodo').value;
-  if (!v) { alert('Selecciona el per\u00edodo primero'); return null; }
-  var p = v.split('-'); return { anio: parseInt(p[0]), mes: parseInt(p[1]) };
-}
-function amirToggleXML() {
-  var panel = document.getElementById('amirXMLPanel');
-  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-  if (panel.style.display === 'block') amirCargarLotes();
-}
-function amirSubTab(tab) {
-  ['polizas','balanza','estados','auxiliar'].forEach(function(t) {
-    document.getElementById('subpanel-' + t).style.display = t === tab ? 'block' : 'none';
-    var btn = document.getElementById('stab-' + t);
-    if (btn) { btn.style.background = t === tab ? 'var(--brand)' : 'var(--bg)'; btn.style.color = t === tab ? '#fff' : 'var(--text)'; }
-  });
-}
-function amirShowResultados(tab) {
-  document.getElementById('amirResultados').style.display = 'block';
-  amirSubTab(tab);
-}
-function amirHandleDrop(e) {
-  e.preventDefault();
-  document.getElementById('amirDropZone').style.borderColor = 'var(--border)';
-  amirHandleFiles(e.dataTransfer.files);
-}
-async function amirHandleFiles(files) {
-  if (!files || !files.length) return;
-  var per = amirGetPeriodo(); if (!per) return;
-  _amirXMLbuffer = [];
-  var buf = document.getElementById('amirXMLBuffer');
-  buf.innerHTML = '<p style="color:var(--muted);font-size:13px">Procesando...</p>';
-  for (var i = 0; i < files.length; i++) {
-    var file = files[i], name = file.name.toLowerCase();
-    if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
-      try {
-        var ab2 = await file.arrayBuffer();
-        var wb = XLSX.read(ab2, {type:'array', cellDates:true});
-        var ws = wb.Sheets[wb.SheetNames[0]];
-        var rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, dateNF:'yyyy-mm-dd'});
-        var hdrIdx = 0;
-        for (var hi=0; hi<Math.min(5,rows.length); hi++) {
-          if (rows[hi] && rows[hi].some(function(cell){ return String(cell||'').toLowerCase().includes('uuid'); })) { hdrIdx=hi; break; }
-        }
-        var hdr = rows[hdrIdx] || [];
-        var colIdx = {};
-        hdr.forEach(function(h,ci){ if(h) colIdx[String(h).trim().toLowerCase()] = ci; });
-        var cFecha  = colIdx['fecha comprobante'] !== undefined ? colIdx['fecha comprobante'] : 0;
-        var cRFC    = colIdx['rfc emisor']         !== undefined ? colIdx['rfc emisor']         : 3;
-        var cNombre = colIdx['nombre emisor']      !== undefined ? colIdx['nombre emisor']      : 4;
-        var cMoneda = colIdx['moneda']             !== undefined ? colIdx['moneda']             : 5;
-        var cTotal  = colIdx['total']              !== undefined ? colIdx['total']              : 7;
-        var cUUID   = colIdx['uuid']               !== undefined ? colIdx['uuid']               : 16;
-        for (var ri=hdrIdx+1; ri<rows.length; ri++) {
-          var row = rows[ri];
-          if (!row || !row[cUUID] || String(row[cUUID]).trim() === '') continue;
-          var totalVal = parseFloat(String(row[cTotal]||'0').replace(/,/g,'')) || 0;
-          if (!totalVal) continue;
-          var iva = Math.round(totalVal*16/116*100)/100;
-          var fechaRaw = String(row[cFecha]||'').trim();
-          var fechaOut = fechaRaw;
-          if (fechaRaw.includes('/')) {
-            var fp = fechaRaw.split('/');
-            if (fp.length===3) fechaOut = fp[2]+'-'+String(fp[1]).padStart(2,'0')+'-'+String(fp[0]).padStart(2,'0');
-          }
-          _amirXMLbuffer.push({
-            uuid_cfdi: String(row[cUUID]).trim(),
-            tipo_cfdi: 'egreso',
-            fecha_emision: fechaOut,
-            rfc_emisor: String(row[cRFC]||'').trim(),
-            nombre_emisor: String(row[cNombre]||'').trim(),
-            rfc_receptor: 'TAAM810706S72',
-            nombre_receptor: 'Amir Tafreshi',
-            subtotal: Math.round((totalVal-iva)*100)/100,
-            total: totalVal,
-            iva_traslado: iva,
-            moneda: String(row[cMoneda]||'MXN').trim(),
-            status: 'importado'
-          });
-        }
-      } catch(exXL) { alert('Error Excel: '+exXL.message); }
-    } else if (name.endsWith('.xml')) {
-      var text = await file.text();
-      var parsed = amirParseXML(text, file.name);
-      if (parsed) _amirXMLbuffer.push(parsed);
-    } else if (name.endsWith('.zip')) {
-      try {
-        var ab = await file.arrayBuffer();
-        var zip = await JSZip.loadAsync(ab);
-        var xmlFiles = Object.keys(zip.files).filter(function(n){ return n.toLowerCase().endsWith('.xml'); });
-        for (var j = 0; j < xmlFiles.length; j++) {
-          var text2 = await zip.files[xmlFiles[j]].async('string');
-          var p2 = amirParseXML(text2, xmlFiles[j]);
-          if (p2) _amirXMLbuffer.push(p2);
-        }
-      } catch(ex) { console.error('ZIP error', ex); }
-    }
-  }
-  renderAmirBuffer(buf);
-}
-function tipoChar(t){ var m={ingreso:'I',egreso:'E',traslado:'T',nomina:'N',pago:'P',i:'I',e:'E',t:'T',n:'N',p:'P'}; return m[(t||'').toLowerCase()]||'E'; }
-function amirParseXML(text, fname) {
-  try {
-    var parser = new DOMParser();
-    var doc = parser.parseFromString(text, 'text/xml');
-    var ns = 'http://www.sat.gob.mx/cfd/4';
-    var nsTFD = 'http://www.sat.gob.mx/TimbreFiscalDigital';
-    var cfdi = doc.getElementsByTagNameNS(ns, 'Comprobante')[0];
-    if (!cfdi) return null;
-    var tfd = doc.getElementsByTagNameNS(nsTFD, 'TimbreFiscalDigital')[0];
-    var uuid = tfd ? tfd.getAttribute('UUID') : fname;
-    var emisor = doc.getElementsByTagNameNS(ns, 'Emisor')[0] || {};
-    var receptor = doc.getElementsByTagNameNS(ns, 'Receptor')[0] || {};
-    var tipo = (cfdi.getAttribute('TipoDeComprobante') || 'I').toLowerCase();
-    var tipoMap = { i:'ingreso', e:'egreso', t:'traslado', n:'nomina', p:'pago' };
-    var ivaTotal = 0, isrRet = 0, ivaRet = 0;
-    var traslados = doc.getElementsByTagNameNS(ns, 'Traslado');
-    for (var k = 0; k < traslados.length; k++) {
-      ivaTotal += parseFloat(traslados[k].getAttribute('Importe') || 0);
-    }
-    var retenciones = doc.getElementsByTagNameNS(ns, 'Retencion');
-    for (var k = 0; k < retenciones.length; k++) {
-      var imp = retenciones[k].getAttribute('Impuesto');
-      var mto = parseFloat(retenciones[k].getAttribute('Importe') || 0);
-      if (imp === '001') isrRet += mto;
-      if (imp === '002') ivaRet += mto;
-    }
-    return {
-      uuid_cfdi: uuid, tipo_cfdi: tipoMap[tipo] || 'ingreso',
-      isr_retenido: isrRet, iva_retenido: ivaRet,
-      fecha_emision: (cfdi.getAttribute('Fecha') || '').slice(0, 10),
-      rfc_emisor: (emisor.getAttribute ? emisor.getAttribute('Rfc') : '') || '',
-      nombre_emisor: (emisor.getAttribute ? emisor.getAttribute('Nombre') : '') || '',
-      rfc_receptor: (receptor.getAttribute ? receptor.getAttribute('Rfc') : '') || '',
-      nombre_receptor: (receptor.getAttribute ? receptor.getAttribute('Nombre') : '') || '',
-      subtotal: parseFloat(cfdi.getAttribute('SubTotal')) || 0,
-      total: parseFloat(cfdi.getAttribute('Total')) || 0,
-      iva_traslado: ivaTotal, moneda: cfdi.getAttribute('Moneda') || 'MXN',
-      status: 'importado'
-    };
-  } catch(ex) { console.error('Parse error', fname, ex); return null; }
-}
-function renderAmirBuffer(buf) {
-  if (!_amirXMLbuffer.length) { buf.innerHTML = '<p style="color:#a32d2d">No se encontraron CFDIs.</p>'; return; }
-  var html = '<p style="font-size:13px;color:#1d6f42;font-weight:600">' + _amirXMLbuffer.length + ' CFDIs listos</p>';
-  html += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--brand);color:#fff"><th style="padding:5px 8px">Tipo</th><th style="padding:5px 8px">Fecha</th><th style="padding:5px 8px">Emisor</th><th style="padding:5px 8px">UUID</th><th style="padding:5px 8px;text-align:right">Total</th></tr></thead><tbody>';
-  _amirXMLbuffer.forEach(function(x, i) {
-    html += '<tr style="background:' + (i%2?'var(--bg)':'var(--panel)') + '"><td style="padding:4px 8px">' + x.tipo_cfdi + '</td><td style="padding:4px 8px">' + x.fecha_emision + '</td><td style="padding:4px 8px">' + (x.nombre_emisor||'').slice(0,28) + '</td><td style="padding:4px 8px;font-family:monospace;font-size:10px">' + (x.uuid_cfdi||'').slice(0,16) + '...</td><td style="padding:4px 8px;text-align:right">' + fmt(x.total) + '</td></tr>';
-  });
-  html += '</tbody></table></div>';
-  buf.innerHTML = html;
-  document.getElementById('amirGuardarBtn').style.display = 'inline-block';
-}
-async function amirGuardarLote() {
-  if (!_amirXMLbuffer.length) return;
-  var per = amirGetPeriodo(); if (!per) return;
-  var btn = document.getElementById('amirGuardarBtn');
-  btn.disabled = true; btn.textContent = 'Guardando...';
-  try {
-    var MESES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    var periodoId = await ctGetOrCreatePeriodo(AMIR_ID, per.anio, per.mes);
-    var loteR = await sb.from('cont_xml_lotes').insert({
-      empresa_id: AMIR_ID, empresa_nombre: 'Amir Tafreshi', tipo_lote: 'xml',
-      num_cfdis: _amirXMLbuffer.length, status: 'procesado',
-      usuario_cargo: currentUserRow ? currentUserRow.username : 'sif'
-    }).select('id').single();
-    if (loteR.error) throw loteR.error;
-    var loteId = loteR.data.id;
-    var payload = _amirXMLbuffer.map(function(x){
-      return {
-        lote_id:        loteId,
-        empresa_id:     AMIR_ID,
-        empresa_nombre: 'Amir Tafreshi',
-        uuid_cfdi:      x.uuid_cfdi      || null,
-        fecha_emision:  x.fecha_emision  || null,
-        tipo_cfdi:      tipoChar(x.tipo_cfdi),
-        rfc_emisor:     x.rfc_emisor     || null,
-        nombre_emisor:  x.nombre_emisor  || null,
-        rfc_receptor:   x.rfc_receptor   || null,
-        nombre_receptor: x.nombre_receptor || null,
-        subtotal:       x.subtotal       || null,
-        total:          x.total          || null,
-        moneda:         x.moneda         || 'MXN',
-        status:         'importado',
-        usuario_creo:   currentUserRow ? currentUserRow.username : 'sif'
-      };
-    });
-    // Filtrar UUIDs ya existentes
-    var uuids = payload.map(function(x){return x.uuid_cfdi;}).filter(Boolean);
-    var existR = await sb.from('cont_xml_cfdis').select('uuid_cfdi').in('uuid_cfdi', uuids);
-    var existSet = new Set((existR.data||[]).map(function(r){return r.uuid_cfdi;}));
-    var nuevos = payload.filter(function(x){return !existSet.has(x.uuid_cfdi);});
-    var dupes = payload.length - nuevos.length;
-    if (!nuevos.length) { alert('\u26a0\ufe0f Todos los CFDIs ya estaban guardados (' + dupes + ' duplicados).'); return; }
-    for (var i = 0; i < nuevos.length; i += 50) {
-      var ins = await sb.from('cont_xml_cfdis').insert(nuevos.slice(i, i+50));
-      if (ins.error) throw ins.error;
-    }
-    if (dupes) alert('\u2139\ufe0f ' + dupes + ' CFDIs omitidos (ya exist\u00edan).');
-    alert('\u2705 ' + _amirXMLbuffer.length + ' CFDIs guardados');
-    _amirXMLbuffer = [];
-    document.getElementById('amirXMLBuffer').innerHTML = '';
-    btn.style.display = 'none';
-    amirCargarLotes();
-  } catch(ex) { alert('Error: ' + ex.message); }
-  finally { btn.disabled = false; btn.textContent = '\ud83d\udcbe Guardar Lote'; }
-}
-window.amirGuardarLote = amirGuardarLote;
-async function amirCargarLotes() {
-  var cont = document.getElementById('amirLotesHist'); if (!cont) return;
-  var r = await sb.from('cont_xml_lotes').select('id,num_cfdis,status,fecha_creo').eq('empresa_id',AMIR_ID).order('id',{ascending:false}).limit(10);
-  if (r.error||!r.data||!r.data.length) { cont.innerHTML='<p style="font-size:12px;color:var(--muted)">Sin lotes previos.</p>'; return; }
-  var html='<h4 style="margin:0 0 6px 0;font-size:13px">Historial</h4><table style="width:100%;border-collapse:collapse;font-size:12px"><tbody>';
-  r.data.forEach(function(l,i){ html+='<tr style="background:'+(i%2?'var(--bg)':'var(--panel)')+'"><td style="padding:4px 8px">'+(l.fecha_creo||'').slice(0,10)+'</td><td style="padding:4px 8px;text-align:right">'+(l.num_cfdis||0)+' CFDIs</td><td style="padding:4px 8px">'+(l.status||'')+'</td></tr>'; });
-  html+='</tbody></table>';
-  cont.innerHTML=html;
-}
-
-// ── Mapa RFC → Cuenta de Gasto (Amir PF Arrendamiento) ───────────────────
-var AMIR_RFC_GASTO = {
-  'BSM970519DU8': '601-07', // Banco Santander — Comisiones Bancarias
-  'MEL870626U16': '601-02', // Material Eléctrico Llanas — Mantenimiento
-  'HDM001017AS1': '601-02', // Home Depot — Mantenimiento y Conservación
-  'VMI160309C23': '601-02', // VMINGO — Mantenimiento
-  'ELE040513KJ2': '601-02', // Electrofisa — Mantenimiento
-  'QHC161125C57': '601-02', // Quanzhou Huilin — Mantenimiento (importación)
-  'ANE140618P37': '601-02', // Amazon México — Mantenimiento
-  'CARI650815950':'601-04', // José Iván Cardona Ramírez — Honorarios Administración
-  'BAG040224UJ5': '601-02', // Bellas Artes Gasolinera — Mantenimiento
-};
-
-function amirGastoCuenta(cMap, rfcEmisor) {
-  var cod = AMIR_RFC_GASTO[rfcEmisor] || '601-01';
-  return cMap[cod] || cMap['601-01'];
-}
-
-async function amirGenerarPolizas() {
-  var per = amirGetPeriodo(); if (!per) return;
-  var btn = document.getElementById('btnPolizas');
-  var orig = btn.innerHTML; btn.style.opacity='.6'; btn.disabled=true;
-  try {
-    var cMap = await ctGetMap(AMIR_ID);
-    var C = {
-      bancos:  cMap['102-01'],  // BBVA
-      cxc:     cMap['105-01'],  // Arrendatarios
-      iva_ac:  cMap['108-01'],  // IVA Acreditable
-      isr_cb:  cMap['109-01'],  // ISR Retenido x Cobrar
-      iva_cb:  cMap['110-01'],  // IVA Retenido x Cobrar
-      prov:    cMap['201-01'],  // Proveedores
-      iva_tr:  cMap['216-01'],  // IVA Trasladado
-      ing:     cMap['401-01'],  // Ingresos Arrendamiento
-      gasto:   cMap['601-01']   // Default — se sobreescribe por RFC
-    };
-    var periodoId = await ctGetOrCreatePeriodo(AMIR_ID, per.anio, per.mes);
-    var lotesR = await sb.from('cont_xml_lotes').select('id').eq('empresa_id',AMIR_ID);
-    if (lotesR.error||!lotesR.data||!lotesR.data.length) { alert('Carga XMLs primero.'); return; }
-    var loteIds = lotesR.data.map(function(l){return l.id;});
-    var xmlR = await sb.from('cont_xml_cfdis').select('*').in('lote_id',loteIds).eq('status','importado').limit(500);
-    if (xmlR.error) throw xmlR.error;
-    if (!xmlR.data||!xmlR.data.length) { alert('Sin XMLs pendientes. Todos ya contabilizados.'); return; }
-    var ok=0, errs=[];
-    for (var i=0;i<xmlR.data.length;i++) {
-      var cfdi=xmlR.data[i];
-      try {
-        var tc=(cfdi.tipo_cfdi||'').toLowerCase().trim();
-        // Amir PF: char(1) 'E'/'I' o texto — default Egresos si no es explicitamente Ingreso
-        var tipo=(tc==='ingreso'||tc==='i')?'Ingresos':'Egresos';
-        var total=parseFloat(cfdi.total)||0;
-        // IVA: verificar si el total implica IVA (total > subtotal*1.04 aprox)
-        var ivaImp = Math.round(total*16/116*100)/100;
-        // Si el emisor es banco, puede no llevar IVA en comisiones — se calcula igual
-        var iva = ivaImp; // computed from total — no iva_traslado column in schema
-        var sub=Math.round((total-iva)*100)/100;
-        var fecha=(cfdi.fecha_emision||new Date().toISOString()).slice(0,10);
-        var folio=await ctNextFolio(AMIR_ID,tipo);
-        var polR=await sb.from('cont_polizas').insert({empresa_id:AMIR_ID,periodo_id:periodoId,numero_poliza:folio,tipo_poliza:tipo,fecha_poliza:fecha,concepto:(cfdi.nombre_emisor||'CFDI')+' '+(cfdi.uuid_cfdi||'').slice(0,8),referencia_xml:cfdi.uuid_cfdi,status:'borrador',usuario_creo:currentUserRow?currentUserRow.username:'sif'}).select('id').single();
-        if (polR.error) { errs.push(polR.error.message); continue; }
-        var polId=polR.data.id, dets=[];
-        if (tipo==='Egresos'&&C.bancos) {
-          // Base efectivo (Art.115 LISR) — RFC determina cuenta de gasto
-          var ctaGasto = amirGastoCuenta(cMap, cfdi.rfc_emisor||'');
-          var uc2=currentUserRow?currentUserRow.username:'sif', mn2=cfdi.moneda||'MXN', ux2=cfdi.uuid_cfdi;
-          dets.push({poliza_id:polId,renglon_num:1,cuenta_id:ctaGasto.id,concepto_detalle:(cfdi.nombre_emisor||'').slice(0,50),debe:sub,haber:0,moneda:mn2,referencia_cfdi:ux2,usuario_creo:uc2,nif_aplicada:ctaGasto.codigo});
-          if (iva&&C.iva_ac) dets.push({poliza_id:polId,renglon_num:2,cuenta_id:C.iva_ac.id,concepto_detalle:'IVA Acreditable 16%',debe:iva,haber:0,moneda:mn2,referencia_cfdi:ux2,usuario_creo:uc2});
-          dets.push({poliza_id:polId,renglon_num:dets.length+1,cuenta_id:C.bancos.id,concepto_detalle:'Pago '+(cfdi.nombre_emisor||'').slice(0,40),debe:0,haber:total,moneda:mn2,referencia_cfdi:ux2,usuario_creo:uc2});
-        } else if (tipo==='Ingresos') {
-          // Arrendamiento PF: solo contabilizar si es CFDI de ingreso fiscal emitido por Amir
-          // Los ingresos no fiscalizados no generan poliza — se omiten
-          errs.push('OMITIDO (ingreso no fiscal): '+(cfdi.uuid_cfdi||'').slice(0,8)+' $'+total);
-          await sb.from('cont_polizas').delete().eq('id',polId);
-          continue;
-        } else if (C.bancos) {
-          dets.push({poliza_id:polId,renglon_num:1,cuenta_id:C.bancos.id,concepto_detalle:cfdi.nombre_emisor||'',debe:total,haber:0,moneda:cfdi.moneda||'MXN',referencia_cfdi:cfdi.uuid_cfdi,usuario_creo:currentUserRow?currentUserRow.username:'sif'});
-          dets.push({poliza_id:polId,renglon_num:2,cuenta_id:C.bancos.id,concepto_detalle:'Contrapartida',debe:0,haber:total,moneda:cfdi.moneda||'MXN',referencia_cfdi:cfdi.uuid_cfdi,usuario_creo:currentUserRow?currentUserRow.username:'sif'});
-        }
-        if (dets.length) {
-          var tD=dets.reduce(function(s,d){return s+d.debe;},0), tH=dets.reduce(function(s,d){return s+d.haber;},0);
-          if (Math.abs(tD-tH)>0.02) { errs.push('Desequilibrio: '+(cfdi.uuid_cfdi||'').slice(0,8)); await sb.from('cont_polizas').delete().eq('id',polId); continue; }
-          var dR=await sb.from('cont_polizas_detalles').insert(dets);
-          if (dR.error) { errs.push(dR.error.message); continue; }
-          await sb.from('cont_xml_cfdis').update({status:'procesado'}).eq('id',cfdi.id);
-          ok++;
-        }
-      } catch(ex){ errs.push(ex.message); }
-    }
-    alert('\u2705 '+ok+' p\u00f3lizas generadas de '+xmlR.data.length+' XMLs'+(errs.length?'\n\u26a0\ufe0f '+errs.length+' errores':''));
-    if (ok) amirCargarPolizas();
-    amirShowResultados('polizas');
-  } catch(e){ alert('Error: '+e.message); }
-  finally { btn.style.opacity='1'; btn.disabled=false; btn.innerHTML=orig; }
-}
-window.amirGenerarPolizas = amirGenerarPolizas;
-// ═══════════════════════════════════════════════════════════
-// VISOR DE PÓLIZAS — Estilo CONTPAQi, colores institucionales
-// Base efectivo (Art. 115 LISR) · Amir Tafreshi PF Arrend.
-// ═══════════════════════════════════════════════════════════
-
-async function amirCargarPolizas() {
-  var per = amirGetPeriodo(); if (!per) return;
-  var cont = document.getElementById('amirPolizasCont');
-  cont.innerHTML = '<p style="color:var(--muted);font-size:13px">Cargando...</p>';
-  var perR = await sb.from('cont_periodos').select('id').eq('empresa_id',AMIR_ID).eq('anio',per.anio).eq('mes',per.mes).maybeSingle();
-  if (!perR.data) { cont.innerHTML='<p style="color:var(--muted);font-size:13px">Sin período. Genera pólizas primero.</p>'; return; }
-  var r = await sb.from('cont_polizas').select('id,numero_poliza,tipo_poliza,fecha_poliza,concepto,status').eq('empresa_id',AMIR_ID).eq('periodo_id',perR.data.id).order('numero_poliza');
-  if (r.error||!r.data||!r.data.length) { cont.innerHTML='<p style="color:var(--muted);font-size:13px">Sin pólizas en el período.</p>'; return; }
-  var MESES=['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  var html = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">';
-  html += '<h3 style="margin:0;color:#002855;font-size:15px;flex:1">' + r.data.length + ' pólizas — ' + MESES[per.mes] + ' ' + per.anio + '</h3>';
-  html += '<input type="checkbox" id="amirChkTodas" onchange="amirToggleTodasChk(this)" style="width:15px;height:15px;cursor:pointer">';
-  html += '<label for="amirChkTodas" style="font-size:11px;font-weight:600;color:#6b8ab8;cursor:pointer;margin-right:4px">Todas</label>';
-  html += '<button id="amirBtnBorrarSel" onclick="amirBorrarSeleccionadas()" disabled style="padding:5px 12px;background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;border-radius:6px;cursor:not-allowed;font-size:11px;font-weight:700">Borrar selección</button>';
-  html += '<span id="amirSelCount" style="font-size:10px;color:#6b8ab8"></span>';
-  html += '<span style="font-size:12px;color:#6b8ab8;margin-left:auto">Base de Efectivo · Art. 115 LISR</span>';
-  html += '</div>';
-  html += '<div style="display:flex;flex-direction:column;gap:6px">';
-  r.data.forEach(function(p) {
-    var tipoBg  = p.tipo_poliza==='Ingresos'?'#1d6f42':p.tipo_poliza==='Egresos'?'#185fa5':'#7c3aed';
-    var tipoLbl = p.tipo_poliza==='Ingresos'?'I':p.tipo_poliza==='Egresos'?'E':'D';
-    var stColor = p.status==='borrador'?'#92400e':'#065f46';
-    var stBg    = p.status==='borrador'?'#fef3c7':'#d1fae5';
-    html += '<div style="display:grid;grid-template-columns:20px 36px 80px 90px 1fr auto auto auto;align-items:center;gap:8px;padding:10px 14px;background:#fff;border:1px solid #d0dff5;border-radius:8px;transition:all .15s" onmouseover="this.style.borderColor=\'#185fa5\';this.style.background=\'#f0f5ff\'" onmouseout="this.style.borderColor=\'#d0dff5\';this.style.background=\'#fff\'">';
-    html += '<input type="checkbox" class="amir-pol-chk" value="'+p.id+'" onchange="amirActualizarSel()" onclick="event.stopPropagation()" style="width:14px;height:14px;cursor:pointer">';
-    html += '<span style="width:32px;height:32px;border-radius:6px;background:'+tipoBg+';color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer" onclick="amirVerPoliza(\''+p.id+'\')">'+ tipoLbl +'</span>';
-    html += '<span style="font-family:monospace;font-size:13px;font-weight:700;color:#002855;cursor:pointer" onclick="amirVerPoliza(\''+p.id+'\')">'+ p.numero_poliza +'</span>';
-    html += '<span style="font-size:12px;color:#6b8ab8;cursor:pointer" onclick="amirVerPoliza(\''+p.id+'\')">'+ p.fecha_poliza +'</span>';
-    html += '<span style="font-size:13px;color:#002855;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="amirVerPoliza(\''+p.id+'\')">'+  (p.concepto||'').slice(0,60) +'</span>';
-    html += '<span style="padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;background:'+stBg+';color:'+stColor+'">'+ p.status +'</span>';
-    html += '<button onclick="amirBorrarUna(\''+p.id+'\')" style="padding:3px 8px;background:#fee2e2;color:#dc2626;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700">X</button>';
-    html += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#185fa5" style="width:16px;height:16px;cursor:pointer" onclick="amirVerPoliza(\''+p.id+'\')">' + '<polyline points="9 18 15 12 9 6"/></svg>';
-    html += '</div>';
-  });
-  html += '</div>';
-  cont.innerHTML = html;
-  window._amirPolizaIds = r.data.map(function(p){return p.id;});
-}
-window.amirCargarPolizas = amirCargarPolizas;
-
-function amirActualizarSel() {
-  var chks = document.querySelectorAll('.amir-pol-chk:checked');
-  var tot  = document.querySelectorAll('.amir-pol-chk');
-  var btn  = document.getElementById('amirBtnBorrarSel');
-  var cnt  = document.getElementById('amirSelCount');
-  var cm   = document.getElementById('amirChkTodas');
-  var n    = chks.length;
-  if (btn) { btn.disabled=n===0; btn.style.cursor=n===0?'not-allowed':'pointer'; }
-  if (cnt) cnt.textContent = n>0 ? n+' selecc.' : '';
-  if (cm)  cm.checked = tot.length>0 && n===tot.length;
-}
-window.amirActualizarSel = amirActualizarSel;
-
-function amirToggleTodasChk(el) {
-  document.querySelectorAll('.amir-pol-chk').forEach(function(c){ c.checked=el.checked; });
-  amirActualizarSel();
-}
-window.amirToggleTodasChk = amirToggleTodasChk;
-
-async function amirBorrarUna(polId) {
-  if (!confirm('¿Borrar esta póliza? No se puede deshacer.')) return;
-  var r = await sb.from('cont_polizas').delete().eq('id', polId);
-  if (r.error) { alert('Error: '+r.error.message); return; }
-  amirCargarPolizas();
-}
-window.amirBorrarUna = amirBorrarUna;
-
-async function amirBorrarSeleccionadas() {
-  var chks = document.querySelectorAll('.amir-pol-chk:checked');
-  if (!chks.length) return;
-  var ids = Array.from(chks).map(function(c){ return c.value; });
-  if (!confirm('¿Borrar '+ids.length+' póliza'+(ids.length>1?'s':'')+' ? No se puede deshacer.')) return;
-  var r = await sb.from('cont_polizas').delete().in('id', ids);
-  if (r.error) { alert('Error: '+r.error.message); return; }
-  amirCargarPolizas();
-}
-window.amirBorrarSeleccionadas = amirBorrarSeleccionadas;
-
-function amirActualizarSel() {
-  var chks = document.querySelectorAll('.amir-pol-chk:checked');
-  var tot  = document.querySelectorAll('.amir-pol-chk');
-  var btn  = document.getElementById('amirBtnBorrarSel');
-  var cnt  = document.getElementById('amirSelCount');
-  var cm   = document.getElementById('amirChkTodas');
-  var n    = chks.length;
-  if (btn) { btn.disabled=n===0; btn.style.cursor=n===0?'not-allowed':'pointer'; }
-  if (cnt) cnt.textContent = n>0 ? n+' selecc.' : '';
-  if (cm)  cm.checked = tot.length>0 && n===tot.length;
-}
-window.amirActualizarSel = amirActualizarSel;
-
-function amirToggleTodasChk(el) {
-  document.querySelectorAll('.amir-pol-chk').forEach(function(c){ c.checked=el.checked; });
-  amirActualizarSel();
-}
-window.amirToggleTodasChk = amirToggleTodasChk;
-
-async function amirBorrarUna(polId) {
-  if (!confirm('¿Borrar esta póliza? No se puede deshacer.')) return;
-  var r = await sb.from('cont_polizas').delete().eq('id', polId);
-  if (r.error) { alert('Error: '+r.error.message); return; }
-  amirCargarPolizas();
-}
-window.amirBorrarUna = amirBorrarUna;
-
-async function amirBorrarSeleccionadas() {
-  var chks = document.querySelectorAll('.amir-pol-chk:checked');
-  if (!chks.length) return;
-  var ids = Array.from(chks).map(function(c){ return c.value; });
-  if (!confirm('¿Borrar '+ids.length+' póliza'+(ids.length>1?'s':'')+' ? No se puede deshacer.')) return;
-  var r = await sb.from('cont_polizas').delete().in('id', ids);
-  if (r.error) { alert('Error: '+r.error.message); return; }
-  amirCargarPolizas();
-}
-window.amirBorrarSeleccionadas = amirBorrarSeleccionadas;
-
-// ── Modal de Póliza (Promise.all, CONTPAQi-style) ─────────────────────────
-
-function cerrarPolizaModal() {
-  var m = document.getElementById('polizaModal');
-  m.style.display = 'none';
-  document.body.style.overflow = '';
-}
-window.cerrarPolizaModal = cerrarPolizaModal;
-
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') cerrarPolizaModal();
-});
-
-async function amirVerPoliza(polizaId) {
-  var modal   = document.getElementById('polizaModal');
-  var content = document.getElementById('polizaModalContent');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-  content.innerHTML = '<div style="padding:32px;text-align:center;color:#6b8ab8"><div style="font-size:28px;margin-bottom:8px">&#9652;</div>Cargando p\u00f3liza...</div>';
-
-  try {
-    // ── Queries paralelas ─────────────────────────────────────────────────
-    var [polR, detR, catR] = await Promise.all([
-      sb.from('cont_polizas').select('*').eq('id', polizaId).single(),
-      sb.from('cont_polizas_detalles').select('*').eq('poliza_id', polizaId).order('renglon_num'),
-      sb.from('cont_catalogo_cuentas').select('id,codigo,nombre').eq('empresa_id', AMIR_ID)
-    ]);
-
-    var pol  = polR.data;
-    var dets = detR.data || [];
-    var catMap = {};
-    (catR.data||[]).forEach(function(ct){ catMap[ct.id] = ct; });
-
-    // Si no hay detalles, computar desde CFDI (fallback)
-    if (!dets.length && pol.referencia_xml) {
-      var cfdiQ = await sb.from('cont_xml_cfdis').select('*').eq('uuid_cfdi', pol.referencia_xml).maybeSingle();
-      if (cfdiQ.data) {
-        var cf0 = cfdiQ.data;
-        var t0  = parseFloat(cf0.total) || 0;
-        var iv0 = Math.round(t0*16/116*100)/100;
-        var sb0 = Math.round((t0-iv0)*100)/100;
-        var gastoCod = AMIR_RFC_GASTO[cf0.rfc_emisor||''] || '601-01';
-        var gastoId  = Object.keys(catMap).find(function(k){return catMap[k].codigo===gastoCod;}) || Object.keys(catMap).find(function(k){return catMap[k].codigo==='601-01';});
-        var ivaId    = Object.keys(catMap).find(function(k){return catMap[k].codigo==='108-01';});
-        var bancoId  = Object.keys(catMap).find(function(k){return catMap[k].codigo==='102-01';});
-        if (gastoId) dets.push({renglon_num:1,cuenta_id:parseInt(gastoId),debe:sb0,haber:0,referencia_cfdi:pol.referencia_xml,concepto_detalle:cf0.nombre_emisor||''});
-        if (iv0&&ivaId) dets.push({renglon_num:2,cuenta_id:parseInt(ivaId),debe:iv0,haber:0,referencia_cfdi:pol.referencia_xml,concepto_detalle:'IVA Acreditable 16%'});
-        if (bancoId) dets.push({renglon_num:3,cuenta_id:parseInt(bancoId),debe:0,haber:t0,referencia_cfdi:pol.referencia_xml,concepto_detalle:'Pago '+(cf0.nombre_emisor||'').slice(0,40)});
-      }
-    }
-    var totD = dets.reduce(function(s,d){ return s + (parseFloat(d.debe)||0); }, 0);
-    var totH = dets.reduce(function(s,d){ return s + (parseFloat(d.haber)||0); }, 0);
-    var cuadra = Math.abs(totD - totH) < 0.02;
-
-    var tipoMap  = { Ingresos:'I', Egresos:'E', Diario:'D', Orden:'O' };
-    var tipoChar = tipoMap[pol.tipo_poliza] || pol.tipo_poliza;
-    var tipoBg   = pol.tipo_poliza==='Ingresos' ? '#1d6f42' : pol.tipo_poliza==='Egresos' ? '#002855' : '#7c3aed';
-
-    // ── Header ────────────────────────────────────────────────────────────
-    var html = '<div style="background:#002855;padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:1">';
-    html += '<span style="width:38px;height:38px;min-width:38px;border-radius:8px;background:'+tipoBg+';border:2px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center">'+tipoChar+'</span>';
-    html += '<div style="flex:1;min-width:0">';
-    html += '<div style="font-family:monospace;font-size:15px;font-weight:800;color:#fff">'+pol.numero_poliza+'</div>';
-    html += '<div style="font-size:12px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(pol.concepto||'')+'</div>';
-    html += '</div>';
-    html += '<div style="text-align:right;margin-right:8px">';
-    html += '<div style="font-size:12px;color:rgba(255,255,255,.6)">'+pol.tipo_poliza+'</div>';
-    html += '<div style="font-size:13px;font-weight:600;color:#fff">'+pol.fecha_poliza+'</div>';
-    html += '</div>';
-    html += '<button onclick="cerrarPolizaModal()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:14px;transition:.15s" onmouseover="this.style.background=\'rgba(255,255,255,.28)\'" onmouseout="this.style.background=\'rgba(255,255,255,.15)\'">&#10005;</button>';
-    html += '</div>';
-
-    // ── Tabla asientos ────────────────────────────────────────────────────
-    html += '<div style="padding:0"><table style="width:100%;border-collapse:collapse;font-size:13px">';
-    html += '<thead><tr style="background:#e8f0fb;border-bottom:2px solid #185fa5">';
-    ['No.','Cuenta','Nombre','Cargo','Abono','UUID CFDI'].forEach(function(h, i) {
-      var align = (i>=3&&i<=4) ? 'right' : i===0 ? 'center' : 'left';
-      html += '<th style="padding:9px 12px;text-align:'+align+';font-weight:700;color:#002855;font-size:12px;text-transform:uppercase;letter-spacing:.04em">'+h+'</th>';
-    });
-    html += '</tr></thead><tbody>';
-
-    dets.forEach(function(d, i) {
-      var ct   = catMap[d.cuenta_id] || { codigo:'???', nombre:'Cuenta no encontrada' };
-      var debe = parseFloat(d.debe)  || 0;
-      var haber= parseFloat(d.haber) || 0;
-      var bg   = i%2===0 ? '#fff' : '#f7faff';
-      html += '<tr style="background:'+bg+';border-bottom:1px solid #e8f0fb;transition:.1s" onmouseover="this.style.background=\'#e8f0fb\'" onmouseout="this.style.background=\''+bg+'\'">';
-      html += '<td style="padding:8px 12px;text-align:center;color:#6b8ab8;font-weight:700;font-size:12px">'+(i+1)+'</td>';
-      html += '<td style="padding:8px 12px;font-family:monospace;font-weight:700;color:#002855;white-space:nowrap">'+ct.codigo+'</td>';
-      html += '<td style="padding:8px 12px;color:#1a2e4a">'+ct.nombre+'</td>';
-      html += '<td style="padding:8px 12px;text-align:right;font-weight:600;color:'+(debe?'#1d6f42':'#d1d5db')+';font-size:13px">'+(debe?fmt(debe):'\u2014')+'</td>';
-      html += '<td style="padding:8px 12px;text-align:right;font-weight:600;color:'+(haber?'#b91c1c':'#d1d5db')+';font-size:13px">'+(haber?fmt(haber):'\u2014')+'</td>';
-      html += '<td style="padding:8px 12px;font-family:monospace;font-size:10px;color:#9ca3af">'+(d.referencia_cfdi||'').slice(0,20)+'</td>';
-      html += '</tr>';
-    });
-
-    // ── Sumas iguales ─────────────────────────────────────────────────────
-    html += '<tr style="background:#002855">';
-    html += '<td colspan="3" style="padding:10px 12px;text-align:right;color:rgba(255,255,255,.7);font-size:11px;font-weight:700;letter-spacing:.08em">SUMAS IGUALES</td>';
-    html += '<td style="padding:10px 12px;text-align:right;font-weight:800;font-size:14px;color:#6ee7b7">'+fmt(totD)+'</td>';
-    html += '<td style="padding:10px 12px;text-align:right;font-weight:800;font-size:14px;color:#fca5a5">'+fmt(totH)+'</td>';
-    html += '<td style="padding:10px 12px;text-align:center;font-size:18px">'+(cuadra?'<span style="color:#6ee7b7">\u2714</span>':'<span style="color:#fca5a5">\u2718 NO CUADRA</span>')+'</td>';
-    html += '</tr>';
-    html += '</tbody></table></div>';
-
-    // ── CFDI Relacionado (query paralela ya resuelta) ─────────────────────
-    if (pol.referencia_xml) {
-      var cfdiR = await sb.from('cont_xml_cfdis').select('*').eq('uuid_cfdi', pol.referencia_xml).maybeSingle();
-      if (cfdiR.data) {
-        var cf = cfdiR.data;
-        html += '<div style="background:#f0f5ff;padding:12px 16px;border-top:2px solid #d0dff5">';
-        html += '<div style="font-size:10px;font-weight:800;color:#185fa5;letter-spacing:.08em;margin-bottom:8px">CFDI RELACIONADO</div>';
-        html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px">';
-        [
-          ['Tipo', cf.tipo_cfdi==='E'?'Egreso':cf.tipo_cfdi==='I'?'Ingreso':cf.tipo_cfdi||''],
-          ['Fecha', cf.fecha_emision||''],
-          ['RFC Emisor', cf.rfc_emisor||''],
-          ['Raz\u00f3n Social', (cf.nombre_emisor||'').slice(0,25)],
-          ['Total', fmt(cf.total)],
-          ['Moneda', cf.moneda||'MXN'],
-        ].forEach(function(col) {
-          html += '<div style="background:#fff;border:1px solid #d0dff5;border-radius:7px;padding:6px 10px">';
-          html += '<div style="font-size:9px;color:#6b8ab8;font-weight:700;text-transform:uppercase;letter-spacing:.04em">'+col[0]+'</div>';
-          html += '<div style="font-size:12px;font-weight:600;color:#002855;margin-top:2px">'+col[1]+'</div>';
-          html += '</div>';
-        });
-        html += '</div>';
-        html += '<div style="font-size:10px;font-family:monospace;color:#9ca3af">UUID: '+cf.uuid_cfdi+'</div>';
-        html += '</div>';
-      }
-    }
-
-    // ── Footer ────────────────────────────────────────────────────────────
-    html += '<div style="padding:10px 16px;background:#f7faff;border-top:1px solid #d0dff5;display:flex;align-items:center;justify-content:space-between">';
-    html += '<span style="font-size:11px;color:#9ca3af">Base de Efectivo \u00b7 Art. 115 LISR \u00b7 Amir Tafreshi PF</span>';
-    html += '<button onclick="cerrarPolizaModal()" style="padding:7px 18px;border:1.5px solid #185fa5;border-radius:7px;background:#fff;color:#185fa5;font-weight:700;cursor:pointer;font-size:13px;transition:.15s" onmouseover="this.style.background=\'#185fa5\';this.style.color=\'#fff\'" onmouseout="this.style.background=\'#fff\';this.style.color=\'#185fa5\'">Cerrar</button>';
-    html += '</div>';
-
-    content.innerHTML = html;
-
-  } catch(ex) {
-    content.innerHTML = '<div style="padding:32px;text-align:center;color:#b91c1c">Error: '+ex.message+'</div>';
-  }
-}
-window.amirVerPoliza = amirVerPoliza;
-
-
-async function amirBalanza() {
-  var per=amirGetPeriodo(); if (!per) return;
-  var btn=document.getElementById('btnBalanza'), orig=btn.innerHTML;
-  btn.style.opacity='.6'; btn.disabled=true;
-  try {
-    var periodoId=await ctGetOrCreatePeriodo(AMIR_ID,per.anio,per.mes);
-    var polR=await sb.from('cont_polizas').select('id').eq('empresa_id',AMIR_ID).eq('periodo_id',periodoId);
-    if (polR.error) throw polR.error;
-    if (!polR.data||!polR.data.length) { alert('Sin p\u00f3lizas. Genera p\u00f3lizas primero.'); return; }
-    var polIds=polR.data.map(function(p){return p.id;});
-    var detR=await sb.from('cont_polizas_detalles').select('cuenta_id,debe,haber').in('poliza_id',polIds);
-    if (detR.error) throw detR.error;
-    var catR=await sb.from('cont_catalogo_cuentas').select('id,codigo,nombre,tipo,naturaleza').eq('empresa_id',AMIR_ID).order('codigo');
-    if (catR.error) throw catR.error;
-    var saldos={};
-    (detR.data||[]).forEach(function(d){ if (!saldos[d.cuenta_id]) saldos[d.cuenta_id]={debe:0,haber:0}; saldos[d.cuenta_id].debe+=parseFloat(d.debe)||0; saldos[d.cuenta_id].haber+=parseFloat(d.haber)||0; });
-    for (var cid in saldos) {
-      var s=saldos[cid];
-      await sb.from('cont_balanzas').upsert({empresa_id:AMIR_ID,periodo_id:periodoId,cuenta_id:parseInt(cid),saldo_inicial_debe:0,saldo_inicial_haber:0,cargos_periodo:s.debe,abonos_periodo:s.haber,saldo_final_debe:Math.max(0,s.debe-s.haber),saldo_final_haber:Math.max(0,s.haber-s.debe),origen:'auto',fecha_actualizacion:new Date().toISOString(),usuario_actualizacion:currentUserRow?currentUserRow.username:'sif'},{onConflict:'empresa_id,periodo_id,cuenta_id'});
-    }
-    var MESES=['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    var cont=document.getElementById('amirBalanzaCont');
-    var html='<h3 style="margin:0 0 12px 0">Balanza de Comprobaci\u00f3n \u2014 '+MESES[per.mes]+' '+per.anio+'</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:var(--brand);color:#fff"><th style="padding:7px 8px;text-align:left">Cuenta</th><th style="padding:7px 8px;text-align:left">Nombre</th><th style="padding:7px 8px;text-align:right">Cargos</th><th style="padding:7px 8px;text-align:right">Abonos</th><th style="padding:7px 8px;text-align:right">S.Deudor</th><th style="padding:7px 8px;text-align:right">S.Acreedor</th></tr></thead><tbody>';
-    var tD=0,tH=0,tSD=0,tSA=0,row=0;
-    catR.data.forEach(function(ct){
-      if (!saldos[ct.id]) return;
-      var s=saldos[ct.id],sd=Math.max(0,s.debe-s.haber),sa=Math.max(0,s.haber-s.debe);
-      tD+=s.debe; tH+=s.haber; tSD+=sd; tSA+=sa;
-      html+='<tr style="background:'+(row++%2?'var(--bg)':'var(--panel)')+'"><td style="padding:5px 8px;font-family:monospace">'+ct.codigo+'</td><td style="padding:5px 8px">'+ct.nombre+'</td><td style="padding:5px 8px;text-align:right">'+fmt(s.debe)+'</td><td style="padding:5px 8px;text-align:right">'+fmt(s.haber)+'</td><td style="padding:5px 8px;text-align:right;color:#1d6f42">'+(sd?fmt(sd):'')+'</td><td style="padding:5px 8px;text-align:right;color:#a32d2d">'+(sa?fmt(sa):'')+'</td></tr>';
-    });
-    html+='<tr style="background:var(--brand);color:#fff;font-weight:700"><td colspan="2" style="padding:7px 8px">TOTALES</td><td style="padding:7px 8px;text-align:right">'+fmt(tD)+'</td><td style="padding:7px 8px;text-align:right">'+fmt(tH)+'</td><td style="padding:7px 8px;text-align:right">'+fmt(tSD)+'</td><td style="padding:7px 8px;text-align:right">'+fmt(tSA)+'</td></tr></tbody></table></div>';
-    var ok=Math.abs(tD-tH)<0.02&&Math.abs(tSD-tSA)<0.02;
-    html+='<p style="margin-top:10px;font-weight:700;color:'+(ok?'#1d6f42':'#a32d2d')+'">'+(ok?'\u2705 Balanza cuadrada':'\u274c No cuadra \u2014 revisar asientos')+'</p>';
-    cont.innerHTML=html;
-    window._amirBalSaldos=saldos; window._amirBalCat=catR.data; window._amirBalPer=per;
-    amirShowResultados('balanza');
-    amirCargarCuentasAux();
-  } catch(ex){ alert('Error: '+ex.message); }
-  finally { btn.style.opacity='1'; btn.disabled=false; btn.innerHTML=orig; }
-}
-window.amirBalanza = amirBalanza;
-async function amirEstados() {
-  if (!window._amirBalSaldos) { await amirBalanza(); return; }
-  var saldos=window._amirBalSaldos, cuentas=window._amirBalCat, per=window._amirBalPer;
-  var grp={ingreso:[],costo:[],gasto:[],activo:[],pasivo:[],capital:[]};
-  cuentas.forEach(function(ct){ var t=(ct.tipo||'').toLowerCase(); if(grp[t]) grp[t].push({cuenta:ct,s:saldos[ct.id]||{debe:0,haber:0}}); });
-  function sN(o){ var n=(o.cuenta.naturaleza||'D').trim(),sd=o.s.debe-o.s.haber; return n==='D'?sd:-sd; }
-  function sum(arr){ return arr.reduce(function(acc,o){return acc+sN(o);},0); }
-  function er(lbl,val,bold,top,col){ return '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px'+(bold?';font-weight:700':'')+(top?';border-top:1px solid var(--border)':'')+(col?';color:'+col:'')+';"><span>'+lbl+'</span><span>'+fmt(val)+'</span></div>'; }
-  var ing=sum(grp.ingreso),cos=sum(grp.costo),gas=sum(grp.gasto),util=ing-cos-gas;
-  var act=sum(grp.activo),pas=sum(grp.pasivo),cap=sum(grp.capital),capT=cap+util;
-  var banco=0; grp.activo.forEach(function(o){if((o.cuenta.codigo||'').startsWith('102'))banco+=sN(o);});
-  var cxc=0; grp.activo.forEach(function(o){if((o.cuenta.codigo||'').startsWith('105'))cxc+=sN(o);});
-  var cxp=0; grp.pasivo.forEach(function(o){if((o.cuenta.codigo||'').startsWith('201'))cxp+=sN(o);});
-  var cuadre=Math.abs(act-(pas+capT))<1;
-  var MESES=['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  var lbl=MESES[per.mes]+' '+per.anio;
-  var html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">';
-  html+='<div style="background:var(--bg);border-radius:12px;padding:16px"><h4 style="margin:0 0 12px 0;color:var(--brand)">\ud83d\udcca Estado de Resultados<br><small style="font-size:11px;color:var(--muted)">'+lbl+'</small></h4>';
-  html+=er('(+) Ingresos',ing,false,false,'#1d6f42')+er('(-) Costo',cos)+er('Utilidad Bruta',ing-cos,true,true)+er('(-) Gastos',gas)+'<hr style="border:2px solid var(--brand);margin:8px 0">'+er(util>=0?'UTILIDAD':'PERDIDA',Math.abs(util),true,false,util>=0?'#1d6f42':'#a32d2d');
-  if(!ing) html+='<p style="font-size:11px;color:var(--muted);margin-top:6px">\u26a0\ufe0f Sin ingresos registrados</p>';
-  html+='</div>';
-  html+='<div style="background:var(--bg);border-radius:12px;padding:16px"><h4 style="margin:0 0 12px 0;color:var(--brand)">\u2696\ufe0f Posici\u00f3n Financiera<br><small style="font-size:11px;color:var(--muted)">'+lbl+'</small></h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><b style="font-size:12px;color:#1d6f42">ACTIVO</b>';
-  grp.activo.forEach(function(o){var s=sN(o);if(s)html+=er((o.cuenta.nombre||'').slice(0,20),s);});
-  html+=er('TOTAL ACTIVO',act,true,true)+'</div><div><b style="font-size:12px;color:#a32d2d">PASIVO+CAPITAL</b>';
-  grp.pasivo.forEach(function(o){var s=sN(o);if(s)html+=er((o.cuenta.nombre||'').slice(0,20),s);});
-  html+=er('Resultado',util);
-  grp.capital.forEach(function(o){var s=sN(o);if(s)html+=er((o.cuenta.nombre||'').slice(0,20),s);});
-  html+=er('TOTAL P+C',pas+capT,true,true)+'</div></div><p style="margin-top:8px;font-size:12px;font-weight:700;color:'+(cuadre?'#1d6f42':'#a32d2d')+'">'+(cuadre?'\u2705 Cuadra':'\u274c Diferencia: '+fmt(Math.abs(act-pas-capT)))+'</p></div></div>';
-  html+='<div style="background:var(--bg);border-radius:12px;padding:16px"><h4 style="margin:0 0 12px 0;color:var(--brand)">\ud83d\udcb0 Flujo de Efectivo<br><small style="font-size:11px;color:var(--muted)">'+lbl+'</small></h4>'+er('Utilidad/P\u00e9rdida',util,false,false,util>=0?'#1d6f42':'#a32d2d');
-  if(cxc) html+=er('Var. Clientes',-cxc);
-  if(cxp) html+=er('Var. Proveedores',cxp);
-  html+='<hr style="border:2px solid var(--brand);margin:8px 0">'+er('Saldo Bancos',banco,true,false,banco>=0?'#1d6f42':'#a32d2d')+'</div>';
-  document.getElementById('amirEstadosCont').innerHTML=html;
-  amirShowResultados('estados');
-}
-window.amirEstados = amirEstados;
-async function amirCargarCuentasAux() {
-  var sel=document.getElementById('amirAuxCuenta'); if (!sel) return;
-  var r=await sb.from('cont_catalogo_cuentas').select('id,codigo,nombre').eq('empresa_id',AMIR_ID).eq('acepta_movimientos',true).order('codigo');
-  sel.innerHTML='<option value="">\u2014 Cuenta \u2014</option>';
-  if (r.data) r.data.forEach(function(ct){ sel.innerHTML+='<option value="'+ct.id+'">'+ct.codigo+' \u2014 '+ct.nombre+'</option>'; });
-}
-function amirAuxiliar() { amirCargarCuentasAux(); amirShowResultados('auxiliar'); }
-window.amirAuxiliar = amirAuxiliar;
-async function amirVerAuxiliar() {
-  var sel  = document.getElementById('amirAuxCuenta');
-  var ctaId = sel && sel.value ? parseInt(sel.value) : null;
-  var per  = amirGetPeriodo(); if (!per) return;
-  var soloMovs = document.getElementById('amirAuxSoloMovs') && document.getElementById('amirAuxSoloMovs').checked;
-  var cont = document.getElementById('amirAuxCont');
-  cont.innerHTML = '<p style="color:var(--muted)">Cargando...</p>';
-  var MESES=['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  try {
-    var perR = await sb.from('cont_periodos').select('id').eq('empresa_id',AMIR_ID).eq('anio',per.anio).eq('mes',per.mes).maybeSingle();
-    if (!perR.data) { cont.innerHTML='<p>Sin período.</p>'; return; }
-    var polR = await sb.from('cont_polizas').select('id,numero_poliza,fecha_poliza,tipo_poliza').eq('empresa_id',AMIR_ID).eq('periodo_id',perR.data.id).order('numero_poliza');
-    var polMap = {}; (polR.data||[]).forEach(function(p){ polMap[p.id]=p; });
-    var polIds = (polR.data||[]).map(function(p){ return p.id; });
-    if (!polIds.length) { cont.innerHTML='<p>Sin pólizas en el período.</p>'; return; }
-
-    // Detalles: todos o por cuenta
-    var qDet = sb.from('cont_polizas_detalles').select('*').in('poliza_id', polIds).order('poliza_id');
-    if (ctaId) qDet = qDet.eq('cuenta_id', ctaId);
-    var detR = await qDet;
-
-    // Catálogo
-    var catR = await sb.from('cont_catalogo_cuentas').select('id,codigo,nombre,naturaleza').eq('empresa_id',AMIR_ID).order('codigo');
-    var catMap = {}; (catR.data||[]).forEach(function(ct){ catMap[ct.id]=ct; });
-
-    // Agrupar detalles por cuenta
-    var porCuenta = {};
-    (detR.data||[]).forEach(function(d) {
-      var cid = d.cuenta_id;
-      if (!porCuenta[cid]) porCuenta[cid] = { detalles:[], tD:0, tH:0 };
-      porCuenta[cid].detalles.push(d);
-      porCuenta[cid].tD += parseFloat(d.debe)||0;
-      porCuenta[cid].tH += parseFloat(d.haber)||0;
-    });
-
-    var cuentasIds = Object.keys(porCuenta).map(Number);
-    if (soloMovs) cuentasIds = cuentasIds.filter(function(id){ return porCuenta[id].tD>0 || porCuenta[id].tH>0; });
-
-    // Ordenar por código
-    cuentasIds.sort(function(a,b){
-      var ca = (catMap[a]||{}).codigo||''; var cb = (catMap[b]||{}).codigo||'';
-      return ca.localeCompare(cb);
-    });
-
-    if (!cuentasIds.length) { cont.innerHTML='<p style="color:var(--muted)">Sin movimientos en el período.</p>'; return; }
-
-    var th = 'padding:5px 8px;text-align:left;font-size:11px';
-    var grandD=0, grandH=0;
-    var html = '<div style="font-weight:700;font-size:13px;color:#002855;margin-bottom:12px">Auxiliar del Libro Mayor — ' + MESES[per.mes] + ' ' + per.anio + (ctaId ? '' : ' — Todas las cuentas') + '</div>';
-
-    cuentasIds.forEach(function(cid) {
-      var cta = catMap[cid] || { codigo:'???', nombre:'Sin nombre', naturaleza:'D' };
-      var data = porCuenta[cid];
-      var saldo = cta.naturaleza.trim()==='D' ? data.tD-data.tH : data.tH-data.tD;
-      grandD += data.tD; grandH += data.tH;
-
-      html += '<div style="margin-bottom:16px;border:1px solid #d0dff5;border-radius:8px;overflow:hidden">';
-      // Encabezado cuenta
-      html += '<div style="background:#002855;color:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center">';
-      html += '<span style="font-weight:700;font-size:13px">' + cta.codigo + ' — ' + cta.nombre + '</span>';
-      html += '<span style="font-size:11px;opacity:.8">Saldo ' + (cta.naturaleza.trim()==='D'?'Deudor':'Acreedor') + ': ' + fmt(Math.abs(saldo)) + '</span>';
-      html += '</div>';
-      // Tabla de movimientos
-      html += '<table style="width:100%;border-collapse:collapse;table-layout:fixed">';
-      html += '<colgroup><col style="width:90px"><col style="width:80px"><col><col style="width:110px"><col style="width:110px"><col style="width:110px"></colgroup>';
-      html += '<thead><tr style="background:#e8f0fb"><th style="'+th+'">P\u00f3liza</th><th style="'+th+'">Fecha</th><th style="'+th+'">Concepto</th><th style="'+th+';text-align:right;color:#1d6f42">Debe</th><th style="'+th+';text-align:right;color:#a32d2d">Haber</th><th style="'+th+';text-align:right">Saldo</th></tr></thead><tbody>';
-      var saldoAcum = 0;
-      data.detalles.forEach(function(d) {
-        var pol  = polMap[d.poliza_id] || {};
-        var debe = parseFloat(d.debe)||0, haber = parseFloat(d.haber)||0;
-        saldoAcum += cta.naturaleza.trim()==='D' ? debe-haber : haber-debe;
-        html += '<tr style="border-bottom:1px solid #f0f4fb">';
-        html += '<td style="padding:4px 8px;font-size:11px;font-family:monospace">' + (pol.numero_poliza||'') + '</td>';
-        html += '<td style="padding:4px 8px;font-size:11px">' + (pol.fecha_poliza||'') + '</td>';
-        html += '<td style="padding:4px 8px;font-size:11px">' + (d.concepto_detalle||'') + '</td>';
-        html += '<td style="padding:4px 8px;text-align:right;font-size:11px;color:#1d6f42">' + (debe>0?fmt(debe):'—') + '</td>';
-        html += '<td style="padding:4px 8px;text-align:right;font-size:11px;color:#a32d2d">' + (haber>0?fmt(haber):'—') + '</td>';
-        html += '<td style="padding:4px 8px;text-align:right;font-size:11px;font-weight:600;color:'+(saldoAcum>=0?'#1d6f42':'#a32d2d')+'">' + fmt(Math.abs(saldoAcum)) + '</td>';
-        html += '</tr>';
-      });
-      // Subtotal cuenta
-      html += '<tr style="background:#f8fafc;font-weight:700;border-top:2px solid #d0dff5">';
-      html += '<td colspan="3" style="padding:5px 8px;font-size:11px">Subtotal</td>';
-      html += '<td style="padding:5px 8px;text-align:right;font-size:11px;color:#1d6f42">' + fmt(data.tD) + '</td>';
-      html += '<td style="padding:5px 8px;text-align:right;font-size:11px;color:#a32d2d">' + fmt(data.tH) + '</td>';
-      html += '<td style="padding:5px 8px;text-align:right;font-size:11px;font-weight:700;color:'+(saldo>=0?'#1d6f42':'#a32d2d')+'">' + fmt(Math.abs(saldo)) + '</td>';
-      html += '</tr></tbody></table></div>';
-    });
-
-    // Gran total — misma estructura de tabla que subtotales
-    html += '<div style="background:#002855;color:#fff;border-radius:8px;overflow:hidden">';
-    html += '<table style="width:100%;border-collapse:collapse;table-layout:fixed">';
-    html += '<colgroup><col style="width:90px"><col style="width:80px"><col><col style="width:110px"><col style="width:110px"><col style="width:110px"></colgroup>';
-    html += '<tr>';
-    html += '<td style="padding:10px 8px;font-size:12px;font-weight:700">GRAN TOTAL</td>';
-    html += '<td></td><td></td>';
-    html += '<td style="padding:10px 8px;text-align:right;font-size:12px;font-weight:700">' + fmt(grandD) + '</td>';
-    html += '<td style="padding:10px 8px;text-align:right;font-size:12px;font-weight:700">' + fmt(grandH) + '</td>';
-    html += '<td></td>';
-    html += '</tr></table></div>';
-
-    window._amirAuxData = { cuentasIds:cuentasIds, porCuenta:porCuenta, catMap:catMap, polMap:polMap, per:per, MESES:MESES };
-    cont.innerHTML = html;
-  } catch(ex){ cont.innerHTML='<p style="color:red">Error: '+ex.message+'</p>'; }
-}
-window.amirVerAuxiliar = amirVerAuxiliar;
-
-function amirAuxExcel() {
-  var d = window._amirAuxData;
-  if (!d) { alert('Genera el auxiliar primero'); return; }
-  var rows = [['Cuenta','Nombre','Póliza','Fecha','Concepto','Debe','Haber','Saldo Acum']];
-  d.cuentasIds.forEach(function(cid) {
-    var cta = d.catMap[cid]||{}; var data = d.porCuenta[cid]; var sAcum=0;
-    data.detalles.forEach(function(det) {
-      var pol = d.polMap[det.poliza_id]||{};
-      var debe=parseFloat(det.debe)||0, haber=parseFloat(det.haber)||0;
-      sAcum += cta.naturaleza&&cta.naturaleza.trim()==='D' ? debe-haber : haber-debe;
-      rows.push([cta.codigo,cta.nombre,pol.numero_poliza||'',pol.fecha_poliza||'',det.concepto_detalle||'',debe,haber,sAcum]);
-    });
-    rows.push([cta.codigo,cta.nombre,'SUBTOTAL','','',data.tD,data.tH,'']);
-    rows.push([]);
-  });
-  var ws = XLSX.utils.aoa_to_sheet(rows);
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Auxiliar');
-  XLSX.writeFile(wb, 'Auxiliar_Amir_'+d.MESES[d.per.mes]+'_'+d.per.anio+'.xlsx');
-}
-window.amirAuxExcel = amirAuxExcel;
-async function amirContPAQ() {
-  var per=amirGetPeriodo(); if (!per) return;
-  try {
-    var perR=await sb.from('cont_periodos').select('id').eq('empresa_id',AMIR_ID).eq('anio',per.anio).eq('mes',per.mes).maybeSingle();
-    if (!perR.data) { alert('Sin per\u00edodo.'); return; }
-    var polR=await sb.from('cont_polizas').select('*').eq('empresa_id',AMIR_ID).eq('periodo_id',perR.data.id).order('numero_poliza');
-    if (polR.error) throw polR.error;
-    if (!polR.data||!polR.data.length) { alert('Sin p\u00f3lizas.'); return; }
-    var catR=await sb.from('cont_catalogo_cuentas').select('id,codigo').eq('empresa_id',AMIR_ID);
-    var catMap={}; (catR.data||[]).forEach(function(ct){catMap[ct.id]=ct;});
-    var lineas=[], MESES=['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    for (var i=0;i<polR.data.length;i++) {
-      var pol=polR.data[i];
-      var tn=pol.tipo_poliza==='Ingresos'?'1':pol.tipo_poliza==='Egresos'?'2':'3';
-      var folio=(pol.numero_poliza||'').replace(/[^0-9]/g,'')||String(i+1);
-      var fecha=(pol.fecha_poliza||new Date().toISOString().slice(0,10)).replace(/-/g,'');
-      var concepto=(pol.concepto||'').replace(/\|/g,' ').slice(0,60);
-      lineas.push('C|'+tn+'|'+folio+'|'+fecha+'|'+concepto);
-      var dR=await sb.from('cont_polizas_detalles').select('*').eq('poliza_id',pol.id).order('renglon_num');
-      if(dR.data) dR.data.forEach(function(d){
-        var cod=((catMap[d.cuenta_id]||{}).codigo||'000').replace(/-/g,'.');
-        var desc=(d.concepto_detalle||'').replace(/\|/g,' ').slice(0,40);
-        var db=parseFloat(d.debe)||0,hb=parseFloat(d.haber)||0;
-        if(db>0) lineas.push('M|'+cod+'|1|'+db.toFixed(2)+'|'+desc);
-        if(hb>0) lineas.push('M|'+cod+'|2|'+hb.toFixed(2)+'|'+desc);
-      });
-    }
-    var blob=new Blob([lineas.join('\r\n')],{type:'text/plain;charset=utf-8'});
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement('a');
-    a.href=url; a.download='Polizas_Amir_'+MESES[per.mes]+per.anio+'.txt';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    alert('\u2705 TXT: '+lineas.length+' l\u00edneas, '+polR.data.length+' p\u00f3lizas');
-  } catch(ex){ alert('Error: '+ex.message); }
-}
-window.amirContPAQ = amirContPAQ;
-document.addEventListener('DOMContentLoaded', function() {
-  var hoy=new Date(), inp=document.getElementById('amirPeriodo');
-  if (inp) { inp.value=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0'); amirPeriodoChange(); }
-});
-
-
-
-function amirOpenPolizasSection() {
-  amirShowResultados('polizas');
-  amirCargarPolizas();
-}
-window.amirOpenPolizasSection = amirOpenPolizasSection;
 </script>
 
 <!-- Modal Póliza CONTPAQi -->
