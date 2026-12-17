@@ -414,7 +414,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.08.17.1';
+const APP_VERSION = '2026.12.16.2';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1517,12 +1517,13 @@ window.xmlVerLote = async function xmlVerLote(loteId) {
   det.style.display = 'block';
   det.scrollIntoView({ behavior: 'smooth', block: 'start' });
   var res = await sb.from('cont_xml_cfdis')
-    .select('uuid_cfdi,tipo_cfdi,fecha_emision,rfc_emisor,nombre_emisor,rfc_receptor,nombre_receptor,total,moneda,status')
+    .select('id,uuid_cfdi,tipo_cfdi,fecha_emision,rfc_emisor,nombre_emisor,rfc_receptor,nombre_receptor,total,moneda,status')
     .eq('lote_id', loteId)
     .order('fecha_emision', { ascending: false });
   if (res.error) { cont.innerHTML = '<p class="xml-hint" style="color:var(--danger)">Error: ' + res.error.message + '</p>'; return; }
   var cfdis = res.data || [];
   if (!cfdis.length) { cont.innerHTML = '<p class="xml-hint">Sin CFDIs registrados.</p>'; return; }
+  var pendientes = cfdis.filter(function(x){ return x.status !== 'contabilizado'; }).map(function(x){ return x.id; });
   var TL = { I: 'Ingreso', E: 'Egreso', P: 'Pago', N: 'Nomina', T: 'Traslado' };
   var rows = '';
   cfdis.forEach(function(c) {
@@ -1531,6 +1532,9 @@ window.xmlVerLote = async function xmlVerLote(loteId) {
     var fecha = c.fecha_emision ? c.fecha_emision.slice(0, 10) : '\u2014';
     var total = c.total ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: c.moneda || 'MXN' }).format(c.total) : '\u2014';
     var sc = c.status === 'contabilizado' ? 'badge-info' : c.status === 'duplicado' ? 'badge-err' : c.status === 'revisado' ? 'badge-warn' : 'badge-ok';
+    var btnCont = (c.status !== 'contabilizado' && puede('write'))
+      ? '<button class="btn-sm" onclick="contabilizarCfdiRow(' + c.id + ',' + loteId + ')" title="Contabilizar">⚡</button>'
+      : '';
     rows += '<tr>'
       + '<td style="font-family:monospace;font-size:11px" title="' + (c.uuid_cfdi || '') + '">' + uuid + '</td>'
       + '<td>' + tipo + '</td>'
@@ -1541,11 +1545,15 @@ window.xmlVerLote = async function xmlVerLote(loteId) {
       + '<td style="text-align:right;font-weight:500">' + total + '</td>'
       + '<td>' + (c.moneda || 'MXN') + '</td>'
       + '<td><span class="xml-badge ' + sc + '">' + c.status + '</span></td>'
+      + '<td>' + btnCont + '</td>'
       + '</tr>';
   });
-  cont.innerHTML = '<table class="xml-table"><thead><tr>'
+  var btnLote = (pendientes.length && puede('write'))
+    ? '<div style="margin-bottom:10px"><button class="btn-sm" onclick="contabilizarLoteCompleto(' + loteId + ')" style="background:var(--accent);color:#fff;padding:5px 12px">⚡ Contabilizar ' + pendientes.length + ' pendiente(s)</button></div>'
+    : '';
+  cont.innerHTML = btnLote + '<table class="xml-table"><thead><tr>'
     + '<th>UUID</th><th>Tipo</th><th>Fecha</th><th>RFC Emisor</th><th>Nombre Emisor</th>'
-    + '<th>RFC Receptor</th><th style="text-align:right">Total</th><th>Moneda</th><th>Status</th>'
+    + '<th>RFC Receptor</th><th style="text-align:right">Total</th><th>Moneda</th><th>Status</th><th></th>'
     + '</tr></thead><tbody>' + rows + '</tbody></table>';
 };
 
@@ -1718,6 +1726,10 @@ window.xmlGuardarLote = async function xmlGuardarLote() {
         total:          c.total,
         moneda:         c.moneda || 'MXN',
         empresa_nombre: xmlState.empresaNombre || null,
+        iva_16:         c.totalIva   || 0,
+        iva_8:          0,
+        iva_0:          0,
+        iva_exento:     0,
         status:         'importado',
         usuario_creo:   currentUserRow ? currentUserRow.username : 'unknown'
       };
@@ -1749,6 +1761,99 @@ window.xmlGuardarLote = async function xmlGuardarLote() {
   }
 };
 
+
+// ==================== Engine de Contabilización (Sprint 1 · Paso 3) ====================
+
+window.contabilizarCfdiRow = async function contabilizarCfdiRow(cfdiId, loteId) {
+  if (!puede('write')) { alert('Sin permiso de escritura.'); return; }
+  if (!xmlState.empresaId) { alert('Selecciona una empresa primero.'); return; }
+  if (!confirm('¿Contabilizar este CFDI?')) return;
+  var res = await sb.rpc('fn_contabilizar_cfdi', {
+    p_cfdi_id:    cfdiId,
+    p_empresa_id: xmlState.empresaId
+  });
+  if (res.error) { alert('Error RPC: ' + res.error.message); return; }
+  var d = res.data;
+  if (!d.ok) { alert('No contabilizado: ' + d.error); return; }
+  alert('\u2705 P\u00f3liza ' + d.numero + ' generada.\nDebe: $' + d.debe + '  Haber: $' + d.haber);
+  xmlVerLote(loteId);
+};
+
+window.contabilizarLoteCompleto = async function contabilizarLoteCompleto(loteId) {
+  if (!puede('write')) { alert('Sin permiso de escritura.'); return; }
+  if (!xmlState.empresaId) { alert('Selecciona una empresa primero.'); return; }
+  var r = await sb.from('cont_xml_cfdis').select('id').eq('lote_id', loteId).neq('status', 'contabilizado');
+  if (r.error) { alert('Error: ' + r.error.message); return; }
+  if (!r.data || !r.data.length) { alert('No hay CFDIs pendientes en este lote.'); return; }
+  if (!confirm('Contabilizar ' + r.data.length + ' CFDI(s)?\n\nSe generar\u00e1 una p\u00f3liza autom\u00e1tica por cada uno.')) return;
+  var ids = r.data.map(function(x){ return x.id; });
+  var res = await sb.rpc('fn_contabilizar_lote', {
+    p_empresa_id: xmlState.empresaId,
+    p_cfdi_ids:   ids
+  });
+  if (res.error) { alert('Error RPC: ' + res.error.message); return; }
+  var d = res.data;
+  var msg = '\u2705 Contabilizados: ' + d.contabilizados + '/' + d.total;
+  if (d.errores && d.errores.length) {
+    msg += '\n\u26a0 Errores (' + d.errores.length + '):\n';
+    d.errores.forEach(function(e){ msg += '  \u2022 ' + (e.error || JSON.stringify(e)) + '\n'; });
+  }
+  alert(msg);
+  xmlVerLote(loteId);
+};
+
+// ==================== Periodos (Sprint 1 · Paso 1) ====================
+
+var periodosState = { empresaId: null, anio: new Date().getFullYear() };
+
+window.initPeriodosPanel = async function initPeriodosPanel(empresaId, anio) {
+  periodosState.empresaId = empresaId || xmlState.empresaId;
+  periodosState.anio      = anio || new Date().getFullYear();
+  var cont = document.getElementById('periodosPanelCont');
+  if (!cont) return;
+  cont.innerHTML = '<p style="font-size:12px;color:var(--muted)">Cargando periodos...</p>';
+  var res = await sb.rpc('fn_get_periodos_anio', {
+    p_empresa_id: periodosState.empresaId,
+    p_anio:       periodosState.anio
+  });
+  if (res.error) { cont.innerHTML = '<p style="color:var(--danger);font-size:12px">Error: ' + res.error.message + '</p>'; return; }
+  var periodos = res.data || [];
+  var MESES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var mesHoy = new Date().getMonth() + 1;
+  var html = '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px">';
+  periodos.forEach(function(p) {
+    var cerrado = p.cerrado;
+    var esCurrent = (periodosState.anio === new Date().getFullYear() && p.mes === mesHoy);
+    var bc = esCurrent ? 'var(--accent)' : 'var(--border)';
+    var sc = cerrado ? 'color:var(--danger)' : 'color:var(--success)';
+    var btnCerrar = (!cerrado && puede('admin'))
+      ? '<button class="btn-sm" style="margin-top:4px;width:100%" onclick="cerrarPeriodoUI(' + p.mes + ')">Cerrar</button>'
+      : '';
+    html += '<div style="background:var(--panel);border:1px solid ' + bc + ';border-radius:6px;padding:8px;text-align:center">'
+      + '<div style="font-size:11px;font-weight:600;color:' + (esCurrent ? 'var(--accent)' : 'var(--muted)') + '">' + MESES[p.mes] + '</div>'
+      + '<div style="font-size:10px;' + sc + ';font-weight:600;margin:3px 0">' + (cerrado ? 'Cerrado' : 'Abierto') + '</div>'
+      + btnCerrar
+      + '</div>';
+  });
+  html += '</div>';
+  cont.innerHTML = html;
+};
+
+window.cerrarPeriodoUI = async function cerrarPeriodoUI(mes) {
+  if (!puede('admin')) { alert('Solo admin master puede cerrar periodos.'); return; }
+  var MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  if (!confirm('Cerrar ' + MESES[mes] + ' ' + periodosState.anio + '?\n\nEsta acci\u00f3n bloquear\u00e1 la captura de p\u00f3lizas en este periodo.')) return;
+  var res = await sb.rpc('fn_cerrar_periodo', {
+    p_empresa_id: periodosState.empresaId,
+    p_anio:       periodosState.anio,
+    p_mes:        mes
+  });
+  if (res.error) { alert('Error RPC: ' + res.error.message); return; }
+  var d = res.data;
+  if (!d.ok) { alert(d.error || 'No se pudo cerrar.'); return; }
+  alert('\u2705 ' + MESES[mes] + ' ' + periodosState.anio + ' cerrado correctamente.');
+  initPeriodosPanel(periodosState.empresaId, periodosState.anio);
+};
 
 // ==================== Auto-updater (cero-caché) ====================
 async function checkForUpdates() {
