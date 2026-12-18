@@ -563,7 +563,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.17.4';
+const APP_VERSION = '2026.12.17.5';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1968,32 +1968,45 @@ var REGIMEN_LABELS = {
   '612':'Act. Empresariales','621':'Inc. Fiscal','626':'RESICO'
 };
 
+// Colores institucionales por empresa_id
+// 1=Ariitranst 2=Autobot 3=Internacional 4=Boughts 5=Comercial 6=Amir
+var EMPRESA_COLORS = {
+  1: { bg: 'linear-gradient(135deg,#1e40af,#60a5fa)', border: '#3b82f6', label: '#93c5fd' },   // Ariitranst — azul con azul claro
+  2: { bg: 'linear-gradient(135deg,#0f172a,#1e40af)', border: '#60a5fa', label: '#bfdbfe' },   // Autobot — blanco con azul (navy+blue)
+  3: { bg: 'linear-gradient(135deg,#002855,#0057B8)', border: '#3b82f6', label: '#93c5fd' },   // Internacional — institucional
+  4: { bg: 'linear-gradient(135deg,#991b1b,#ef4444)', border: '#f87171', label: '#fecaca' },   // Boughts — rojo
+  5: { bg: 'linear-gradient(135deg,#c2410c,#f97316)', border: '#fb923c', label: '#fed7aa' },   // Comercial — naranja
+  6: { bg: 'linear-gradient(135deg,#002855,#0057B8)', border: '#3b82f6', label: '#93c5fd' }    // Amir — institucional
+};
+var DEFAULT_COLOR = { bg: 'linear-gradient(135deg,#374151,#4b5563)', border: '#6b7280', label: '#9ca3af' };
+
 function setEmpresaActiva(emp) {
   empresaActiva = emp;
   var nombre  = document.getElementById('empBannerNombre');
   var rfc     = document.getElementById('empBannerRfc');
   var avatar  = document.getElementById('empAvatar');
   var regDiv  = document.getElementById('empBannerRegimen');
+  var banner  = document.getElementById('empresaBanner');
   if (!emp) {
     if (nombre)  nombre.textContent  = 'Sin empresa';
     if (rfc)     rfc.textContent     = '— Selecciona una empresa';
-    if (avatar)  { avatar.textContent = '?'; avatar.style.background = 'linear-gradient(135deg,#374151,#4b5563)'; }
+    if (avatar)  { avatar.textContent = '?'; avatar.style.background = DEFAULT_COLOR.bg; }
+    if (banner)  banner.style.borderColor = 'rgba(255,255,255,.12)';
     if (regDiv)  regDiv.style.display = 'none';
     return;
   }
+  var clr = EMPRESA_COLORS[emp.id] || DEFAULT_COLOR;
   var initiales = (emp.nombre_corto || emp.codigo || '?').substring(0,2).toUpperCase();
-  var colores = ['linear-gradient(135deg,#1d4ed8,#3b82f6)','linear-gradient(135deg,#065f46,#10b981)',
-                 'linear-gradient(135deg,#7c3aed,#a78bfa)','linear-gradient(135deg,#b45309,#f59e0b)',
-                 'linear-gradient(135deg,#be123c,#f43f5e)','linear-gradient(135deg,#0e7490,#06b6d4)'];
-  var colorIdx = (emp.id || 0) % colores.length;
   if (nombre)  nombre.textContent  = emp.nombre_corto || emp.codigo || '—';
   if (rfc)     rfc.textContent     = emp.rfc || '—';
-  if (avatar)  { avatar.textContent = initiales; avatar.style.background = colores[colorIdx]; }
+  if (avatar)  { avatar.textContent = initiales; avatar.style.background = clr.bg; }
+  if (banner)  banner.style.borderColor = clr.border + '55';
   if (regDiv) {
     var reg = REGIMEN_LABELS[emp.regimen_fiscal] || emp.giro || emp.regimen_fiscal || '';
     if (reg) {
       regDiv.style.display = 'block';
       regDiv.querySelector('span').textContent = reg;
+      regDiv.querySelector('span').style.color = clr.label;
     } else { regDiv.style.display = 'none'; }
   }
 }
