@@ -406,9 +406,8 @@
       <div class="card">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
           <span style="font-size:14px;font-weight:700;color:var(--text)">&#128194; XML / CFDIs</span>
-          <select id="xmlEmpresaSel" onchange="xmlOnEmpresaChange(this.value)" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;min-width:200px">
-            <option value="">&mdash; Empresa / Entidad &mdash;</option>
-          </select>
+          <select id="xmlEmpresaSel" style="display:none"><option value="">—</option></select>
+          <div id="xmlNoEmpMsg" style="display:none;font-size:12px;color:var(--muted)">Selecciona empresa en el panel &#8592;</div>
         </div>
         <div id="xmlDropZone" style="border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;background:var(--bg);margin-bottom:14px" onclick="document.getElementById('xmlFileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="event.preventDefault();this.style.borderColor='var(--border)';xmlHandleExcel(event.dataTransfer.files[0])">
           <div style="font-size:32px;margin-bottom:8px">&#128194;</div>
@@ -497,9 +496,12 @@
     <!-- ══ TAB: Empresas ══ -->
     <div class="view" data-view="empresas">
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-          <span style="font-size:14px;font-weight:700">&#127970; Alta de Empresas</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <span style="font-size:14px;font-weight:700">&#127970; Empresas del Grupo</span>
           <button onclick="abrirModalEmpresa()" class="only-write" style="padding:7px 14px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;cursor:pointer">+ Nueva Empresa</button>
+        </div>
+        <div id="empActivaBanner" style="margin-bottom:12px;padding:10px 14px;border-radius:8px;font-size:12px;border:1px solid var(--border);background:var(--bg);color:var(--muted)">
+          Haz clic en <strong>Activar</strong> para seleccionar la empresa con la que vas a trabajar en todos los m&oacute;dulos.
         </div>
         <div id="empresasListaCont"><p style="text-align:center;color:var(--muted);padding:30px">Cargando...</p></div>
       </div>
@@ -968,7 +970,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.10';
+const APP_VERSION = '2026.12.18.11';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1995,7 +1997,20 @@ var xmlInited = false;
 
 window.initXmlTab = function initXmlTab() {
   if (!xmlInited) { xmlSetupDropZone(); xmlInited = true; }
-  xmlLoadEmpresas();
+  var noMsg = document.getElementById('xmlNoEmpMsg');
+  if (!empresaActiva) {
+    if (noMsg) noMsg.style.display = '';
+    document.getElementById('xmlLotesCont').innerHTML = noEmpresaMsg();
+    return;
+  }
+  if (noMsg) noMsg.style.display = 'none';
+  // Sincronizar el selector oculto y disparar la carga
+  if (empresaActiva.id !== xmlState.empresaId) {
+    xmlState.empresaId = empresaActiva.id;
+    xmlState.empresaNombre = empresaActiva.nombre_corto;
+    var sel = document.getElementById('xmlEmpresaSel');
+    if (sel) sel.value = empresaActiva.id;
+  }
   xmlLoadLotes();
 };
 
@@ -2872,6 +2887,22 @@ function setEmpresaActiva(emp) {
       regDiv.querySelector('span').style.color = clr.label;
     } else { regDiv.style.display = 'none'; }
   }
+  // Actualiza banner de empresa activa en el tab Empresas
+  var empBannerTxt = document.getElementById('empActivaBanner');
+  if (empBannerTxt) {
+    if (emp) {
+      var clr = EMPRESA_COLORS[emp.id] || DEFAULT_COLOR;
+      empBannerTxt.style.background = 'rgba(99,102,241,.08)';
+      empBannerTxt.style.borderColor = clr.border;
+      empBannerTxt.style.color = 'var(--text)';
+      empBannerTxt.innerHTML = '&#10003; Empresa activa: <strong>' + emp.nombre_corto + '</strong> &nbsp;&bull;&nbsp; ' + (emp.rfc || '') + ' &nbsp;|&nbsp; <span style="color:var(--muted)">Todos los tabs trabajan con esta empresa</span>';
+    } else {
+      empBannerTxt.style.background = '';
+      empBannerTxt.style.borderColor = '';
+      empBannerTxt.style.color = '';
+      empBannerTxt.innerHTML = 'Haz clic en <strong>Activar</strong> para seleccionar la empresa con la que vas a trabajar en todos los m&oacute;dulos.';
+    }
+  }
   // Sincroniza todos los selectores y refresca el tab activo
   syncAllEmpresaSelects(emp ? emp.id : null);
   if (emp) refreshCurrentTab();
@@ -2907,35 +2938,58 @@ async function cargarListaEmpresas() {
   if (!res.data || !res.data.length) { cont.innerHTML = '<p style="color:var(--muted);text-align:center;padding:30px">Sin empresas registradas.</p>'; return; }
   var rows = '';
   res.data.forEach(function(e) {
-    var actBadge = e.activa !== false
-      ? '<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(22,163,74,.12);color:var(--success);font-weight:700">Activa</span>'
-      : '<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(220,38,38,.1);color:var(--danger);font-weight:700">Inactiva</span>';
+    var esActiva = empresaActiva && empresaActiva.id === e.id;
+    var clr = EMPRESA_COLORS[e.id] || DEFAULT_COLOR;
+    var activarBtn = e.activa !== false
+      ? '<button onclick="activarEmpresa(' + e.id + ')" id="btn-act-' + e.id + '" style="padding:5px 14px;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:' + (esActiva ? clr.border : 'var(--accent)') + ';color:#fff">' + (esActiva ? '&#10003; Activa' : 'Activar') + '</button>'
+      : '<span style="font-size:11px;color:var(--muted)">Inactiva</span>';
     var editBtn = puede('write')
       ? '<button onclick="editarEmpresa(' + e.id + ')" style="padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--accent);font-size:11px;font-weight:600;cursor:pointer">Editar</button>'
       : '';
-    rows += '<tr style="border-bottom:1px solid var(--border)">'
-      + '<td style="padding:10px 12px;font-weight:700;font-size:13px">' + (e.codigo || '—') + '</td>'
-      + '<td style="padding:10px 12px">' + (e.nombre_corto || '—') + '</td>'
-      + '<td style="padding:10px 12px;font-size:12px;color:var(--muted)">' + (e.nombre_fiscal || '—') + '</td>'
-      + '<td style="padding:10px 12px;font-family:monospace;font-size:12px">' + (e.rfc || '—') + '</td>'
-      + '<td style="padding:10px 12px;font-size:12px">' + (e.regimen_fiscal || '—') + '</td>'
-      + '<td style="padding:10px 12px;font-size:12px">' + (e.moneda_funcional || 'MXN') + '</td>'
-      + '<td style="padding:10px 12px">' + actBadge + '</td>'
+    var rowBg = esActiva ? 'background:rgba(99,102,241,.06)' : '';
+    rows += '<tr style="border-bottom:1px solid var(--border);' + rowBg + '" id="row-emp-' + e.id + '">'
+      + '<td style="padding:10px 12px"><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:7px;background:' + clr.bg + ';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">' + (e.nombre_corto||'?').substring(0,2).toUpperCase() + '</div><span style="font-weight:700;font-size:12px">' + (e.nombre_corto || '—') + '</span></div></td>'
+      + '<td style="padding:10px 12px;font-size:11px;color:var(--muted)">' + (e.rfc || '—') + '</td>'
+      + '<td style="padding:10px 12px;font-size:11px;color:var(--muted)">' + (e.regimen_fiscal || '—') + '</td>'
+      + '<td style="padding:10px 12px;font-size:11px">' + (e.moneda_funcional || 'MXN') + '</td>'
+      + '<td style="padding:10px 12px">' + activarBtn + '</td>'
       + '<td style="padding:10px 12px">' + editBtn + '</td>'
       + '</tr>';
   });
   cont.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">'
-    + '<thead style="background:var(--brand);color:#fff"><tr>'
-    + '<th style="padding:10px 12px;text-align:left">Código</th>'
-    + '<th style="padding:10px 12px;text-align:left">Nombre</th>'
-    + '<th style="padding:10px 12px;text-align:left">Razón Social</th>'
-    + '<th style="padding:10px 12px;text-align:left">RFC</th>'
-    + '<th style="padding:10px 12px;text-align:left">Régimen</th>'
-    + '<th style="padding:10px 12px;text-align:left">Moneda</th>'
-    + '<th style="padding:10px 12px;text-align:left">Status</th>'
+    + '<thead><tr style="background:var(--bg3)">'
+    + '<th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted)">Empresa</th>'
+    + '<th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted)">RFC</th>'
+    + '<th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted)">Régimen</th>'
+    + '<th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted)">Moneda</th>'
+    + '<th style="padding:10px 12px"></th>'
     + '<th style="padding:10px 12px"></th>'
     + '</tr></thead><tbody>' + rows + '</tbody></table>';
 }
+
+window.activarEmpresa = async function activarEmpresa(empId) {
+  var r = await sb.from('cont_empresas')
+    .select('id,codigo,nombre_corto,rfc,regimen_fiscal,giro')
+    .eq('id', empId).single();
+  if (r.error || !r.data) { alert('Error al cargar empresa'); return; }
+  setEmpresaActiva(r.data);
+  // Actualizar botones en la lista sin recargar toda la tabla
+  document.querySelectorAll('[id^="btn-act-"]').forEach(function(btn) {
+    var id = parseInt(btn.id.replace('btn-act-',''));
+    var clr = EMPRESA_COLORS[id] || DEFAULT_COLOR;
+    if (id === empId) {
+      btn.textContent = '✓ Activa';
+      btn.style.background = clr.border;
+      var row = document.getElementById('row-emp-' + id);
+      if (row) row.style.background = 'rgba(99,102,241,.06)';
+    } else {
+      btn.textContent = 'Activar';
+      btn.style.background = 'var(--accent)';
+      var row2 = document.getElementById('row-emp-' + id);
+      if (row2) row2.style.background = '';
+    }
+  });
+};
 
 function abrirModalEmpresa(emp) {
   var f = document.getElementById('formEmpresa');
