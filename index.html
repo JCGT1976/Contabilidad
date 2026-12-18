@@ -706,10 +706,22 @@
           </div>
         </div>
         <!-- Botones reporte -->
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
-          <button onclick="generarReporte('bg')" style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Balance General</button>
-          <button onclick="generarReporte('er')" style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Estado de Resultados</button>
-          <button onclick="generarReporte('ambos')" style="padding:9px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Ambos</button>
+        <!-- Fila extra: cuenta efectivo -->
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:14px;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">C&oacute;digos de efectivo (prefijo)</label><br>
+            <input type="text" id="rptEfectivoPfx" value="111,112" placeholder="ej. 111,112,1101"
+              style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;margin-top:3px;background:var(--panel);color:var(--text)">
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <span style="font-size:11px;color:var(--muted);padding-bottom:4px">Los c&oacute;digos listados se tratan como Caja/Bancos. Separa con comas.<br>Ejemplo: <code style="color:var(--accent)">111</code> = Caja &nbsp;|&nbsp; <code style="color:var(--accent)">112</code> = Bancos</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+          <button onclick="generarReporte('bg')"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Balance General</button>
+          <button onclick="generarReporte('er')"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Estado de Resultados</button>
+          <button onclick="generarReporte('ambos')" style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Ambos</button>
+          <button onclick="generarEFE()"            style="padding:9px;border:none;border-radius:8px;background:#0369a1;color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Flujo Efectivo</button>
         </div>
         <!-- Output -->
         <div id="rptOutput"></div>
@@ -842,7 +854,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.5';
+const APP_VERSION = '2026.12.18.6';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -3169,6 +3181,216 @@ function imprimirReporte() {
   w.document.close();
   w.print();
 }
+
+// ==================== EFE — ESTADO DE FLUJO DE EFECTIVO (NIF B-2 Indirecto) ====================
+
+window.generarEFE = async function generarEFE() {
+  var empId   = parseInt(document.getElementById('rptEmpresaSel').value);
+  var mes     = parseInt(document.getElementById('rptMes').value);
+  var anio    = parseInt(document.getElementById('rptAnio').value);
+  var acum    = document.getElementById('rptErAcum').value === '1';
+  var pfxRaw  = (document.getElementById('rptEfectivoPfx').value || '111,112').trim();
+  var cashPfx = pfxRaw.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+  var out     = document.getElementById('rptOutput');
+
+  if (!empId) { alert('Selecciona empresa'); return; }
+
+  out.innerHTML = '<p style="color:var(--muted);font-size:13px">Generando EFE...</p>';
+  document.getElementById('btnImprimirReporte').style.display = 'none';
+
+  var mesStr  = String(mes).padStart(2, '0');
+  var MESES   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var diasMes = new Date(anio, mes, 0).getDate();
+  var fechaFin = anio + '-' + mesStr + '-' + diasMes;
+
+  // Periodo anterior para comparar (inicio del ejercicio o mes anterior)
+  var fechaIniEjer = anio + '-01-01';
+  var mesAnt = mes - 1; var anioAnt = anio;
+  if (mesAnt === 0) { mesAnt = 12; anioAnt--; }
+  var diasMesAnt = new Date(anioAnt, mesAnt, 0).getDate();
+  var fechaFinAnt = anioAnt + '-' + String(mesAnt).padStart(2,'0') + '-' + diasMesAnt;
+
+  // Empresa
+  var empRes = await sb.from('cont_empresas').select('razon_social,rfc').eq('id', empId).single();
+  var emp = empRes.data || { razon_social:'', rfc:'' };
+
+  // BG actual (acumulado desde siempre hasta fechaFin)
+  var r1 = await sb.rpc('fn_saldos_cuentas', { p_empresa_id: empId, p_fecha_ini: '1900-01-01', p_fecha_fin: fechaFin });
+  // BG anterior (acumulado hasta fin del mes previo — base para calcular variaciones)
+  var r2 = await sb.rpc('fn_saldos_cuentas', { p_empresa_id: empId, p_fecha_ini: '1900-01-01', p_fecha_fin: fechaFinAnt });
+  // ER del periodo
+  var erIni = acum ? fechaIniEjer : (anio + '-' + mesStr + '-01');
+  var r3 = await sb.rpc('fn_saldos_cuentas', { p_empresa_id: empId, p_fecha_ini: erIni, p_fecha_fin: fechaFin });
+
+  if (r1.error || r2.error || r3.error) {
+    var e = (r1.error || r2.error || r3.error).message;
+    out.innerHTML = '<p style="color:var(--danger)">Error: ' + e + '</p>'; return;
+  }
+
+  // ── Mapas: cuenta_id → saldo ──
+  function toMap(rows) {
+    var m = {};
+    (rows || []).forEach(function(c) {
+      var saldo = c.naturaleza === 'A' ? parseFloat(c.haber||0) - parseFloat(c.debe||0) : parseFloat(c.debe||0) - parseFloat(c.haber||0);
+      m[c.cuenta_id] = { codigo:c.codigo, nombre:c.nombre, naturaleza:c.naturaleza, saldo:saldo };
+    });
+    return m;
+  }
+  var bgAct = toMap(r1.data);
+  var bgAnt = toMap(r2.data);
+
+  // ── Variación = saldo_actual - saldo_anterior ──
+  function variacion(id) {
+    var act = bgAct[id] ? bgAct[id].saldo : 0;
+    var ant = bgAnt[id] ? bgAnt[id].saldo : 0;
+    return act - ant;
+  }
+
+  // ── Todos los IDs presentes en cualquier BG ──
+  var todosIds = Object.keys(Object.assign({}, bgAct, bgAnt)).map(Number);
+
+  // ── Clasificar cada cuenta ──
+  function isCash(codigo) { return cashPfx.some(function(p){ return codigo.startsWith(p); }); }
+  function classify(codigo) {
+    var d1 = codigo[0], d2 = (codigo[0] || '') + (codigo[1] || '');
+    if (isCash(codigo))               return 'efectivo';
+    if (d1 === '1' && d2.startsWith('12')) return 'inversion';   // Activo Fijo
+    if (d1 === '1' && d2.startsWith('13')) return 'inversion';   // Activo Diferido
+    if (d1 === '1')                    return 'operacion';        // Circulante no-cash
+    if (d1 === '2' && d2.startsWith('22')) return 'financiamiento';
+    if (d1 === '2')                    return 'operacion';        // Pasivo CP
+    if (d1 === '3')                    return 'financiamiento';
+    return null; // 4xxx/5xxx/6xxx van a través de la utilidad
+  }
+
+  // ── Utilidad neta del periodo (ER) ──
+  var totIng = 0, totCosGas = 0;
+  (r3.data || []).forEach(function(c) {
+    var saldo = c.naturaleza === 'A' ? parseFloat(c.haber||0) - parseFloat(c.debe||0) : parseFloat(c.debe||0) - parseFloat(c.haber||0);
+    if (c.codigo.startsWith('4')) totIng    += saldo;
+    if (c.codigo.startsWith('5') || c.codigo.startsWith('6')) totCosGas += saldo;
+  });
+  var utilidad = totIng - totCosGas;
+
+  // ── Depreciación/Amortización (partidas no monetarias) ──
+  var depre = 0;
+  (r3.data || []).forEach(function(c) {
+    if (c.codigo.startsWith('5') || c.codigo.startsWith('6')) {
+      var n = c.nombre.toUpperCase();
+      if (n.includes('DEPRE') || n.includes('AMORT')) {
+        var s = c.naturaleza === 'A' ? parseFloat(c.haber||0) - parseFloat(c.debe||0) : parseFloat(c.debe||0) - parseFloat(c.haber||0);
+        depre += s;
+      }
+    }
+  });
+
+  // ── Variaciones por categoría ──
+  var varOp = [], varInv = [], varFin = [], varEfe = [];
+  todosIds.forEach(function(id) {
+    var cta = bgAct[id] || bgAnt[id];
+    if (!cta) return;
+    var cat = classify(cta.codigo);
+    if (!cat) return;
+    var delta = variacion(id);
+    if (Math.abs(delta) < 0.005) return;
+    // Para BG: variación en activo = usar efectivo (signo negativo en EFE); pasivo/capital = generar efectivo
+    // Ajuste: activo deudor sube → usa efectivo (negativo); pasivo acreedor sube → genera (positivo)
+    var efeSign = cta.naturaleza === 'D' ? -delta : delta;
+    var item = { codigo: cta.codigo, nombre: cta.nombre, delta: delta, efeSign: efeSign };
+    if (cat === 'efectivo')       varEfe.push(item);
+    else if (cat === 'operacion') varOp.push(item);
+    else if (cat === 'inversion') varInv.push({ codigo: cta.codigo, nombre: cta.nombre, delta: delta, efeSign: -delta }); // inversión: sube activo = salida
+    else if (cat === 'financiamiento') varFin.push(item);
+  });
+
+  // ── Totales ──
+  var totOp  = utilidad + depre + varOp.reduce(function(s,i){ return s + i.efeSign; }, 0);
+  var totInv = varInv.reduce(function(s,i){ return s + i.efeSign; }, 0);
+  var totFin = varFin.reduce(function(s,i){ return s + i.efeSign; }, 0);
+  var variNeta = totOp + totInv + totFin;
+  var efeIni  = varEfe.reduce(function(s,i){ return s + (bgAnt[i.codigo] ? bgAnt[i.codigo].saldo : 0); }, 0);
+
+  // Recalculo para evitar dobles: usar el saldo de efectivo del BG anterior
+  var efeIniVal = 0, efeFin = 0;
+  todosIds.forEach(function(id) {
+    var cta = bgAct[id] || bgAnt[id];
+    if (cta && isCash(cta.codigo)) {
+      efeIniVal += (bgAnt[id] ? bgAnt[id].saldo : 0);
+      efeFin    += (bgAct[id] ? bgAct[id].saldo : 0);
+    }
+  });
+  var efeCalcFin = efeIniVal + variNeta;
+  var diff = Math.abs(efeFin - efeCalcFin);
+  var cuadra = diff < 1.00;
+
+  // ── Render ──
+  var mxn = function(n) {
+    var v = parseFloat(n || 0);
+    return (v < 0 ? '(' : '') + '$' + Math.abs(v).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}) + (v < 0 ? ')' : '');
+  };
+  var row = function(label, val, indent) {
+    var color = parseFloat(val) < 0 ? '#fca5a5' : 'var(--text)';
+    return '<div class="rpt-row" style="' + (indent?'padding-left:28px':'') + '">' +
+           '<span class="nombre">' + label + '</span>' +
+           '<span class="monto" style="color:' + color + '">' + mxn(val) + '</span></div>';
+  };
+  var secTitle = function(t) { return '<div class="rpt-section-title">' + t + '</div>'; };
+  var subTot   = function(l, v) { return '<div class="rpt-subtotal"><span>' + l + '</span><span>' + mxn(v) + '</span></div>'; };
+
+  var periodoLabel = acum ? 'Enero — ' + MESES[mes-1] + ' ' + anio : MESES[mes-1] + ' ' + anio;
+
+  var html = '<style>.rpt-wrap{font-family:-apple-system,"Segoe UI",sans-serif;font-size:13px;color:var(--text)}.rpt-header{text-align:center;padding:16px 0 10px;border-bottom:2px solid var(--border);margin-bottom:14px}.rpt-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);padding:8px 0 4px;border-bottom:1px solid var(--border);margin-bottom:4px}.rpt-row{display:flex;justify-content:space-between;padding:4px 8px;border-radius:4px;font-size:12px}.rpt-row:hover{background:var(--bg3)}.rpt-row .codigo{font-family:monospace;color:var(--accent);min-width:60px;font-size:11px}.rpt-row .nombre{flex:1;padding:0 4px}.rpt-row .monto{font-family:monospace;text-align:right;white-space:nowrap;min-width:120px}.rpt-subtotal{display:flex;justify-content:space-between;padding:6px 8px;font-weight:700;font-size:12px;border-top:1px solid var(--border);margin-top:4px;background:var(--bg3);border-radius:4px}.rpt-total{display:flex;justify-content:space-between;padding:8px 10px;font-weight:800;font-size:13px;border-top:2px solid var(--border);margin-top:8px;border-radius:6px}.rpt-check{text-align:center;padding:10px;font-size:12px;border-radius:8px;margin-top:10px}</style>';
+  html += '<div class="rpt-wrap">';
+  html += '<div class="rpt-header"><h2 style="font-size:15px;font-weight:800">' + (emp.razon_social||'') + '</h2><h3 style="font-size:14px;font-weight:700;color:var(--accent);margin:4px 0">ESTADO DE FLUJO DE EFECTIVO</h3><p style="font-size:11px;color:var(--muted)">Periodo: ' + periodoLabel + ' &nbsp;|&nbsp; M&eacute;todo Indirecto &nbsp;|&nbsp; NIF B-2</p></div>';
+
+  // A. Operación
+  html += '<div style="margin-bottom:16px">';
+  html += secTitle('A. Actividades de Operaci&oacute;n');
+  html += row('Utilidad (P&eacute;rdida) del periodo', utilidad, false);
+  if (depre !== 0) html += row('+ Depreciaci&oacute;n y amortizaci&oacute;n', depre, true);
+  if (varOp.length) {
+    html += '<div style="font-size:11px;color:var(--muted);padding:4px 8px;margin-top:4px">&plusmn; Variaciones en capital de trabajo:</div>';
+    varOp.sort(function(a,b){ return a.codigo.localeCompare(b.codigo); }).forEach(function(i){ html += row(i.nombre, i.efeSign, true); });
+  }
+  html += subTot('Flujo neto de Operaci&oacute;n', totOp);
+  html += '</div>';
+
+  // B. Inversión
+  html += '<div style="margin-bottom:16px">';
+  html += secTitle('B. Actividades de Inversi&oacute;n');
+  if (varInv.length) {
+    varInv.sort(function(a,b){ return a.codigo.localeCompare(b.codigo); }).forEach(function(i){ html += row(i.nombre, i.efeSign, false); });
+  } else {
+    html += '<div style="padding:6px 8px;font-size:12px;color:var(--muted)">Sin movimientos en activos de inversi&oacute;n (12xx/13xx)</div>';
+  }
+  html += subTot('Flujo neto de Inversi&oacute;n', totInv);
+  html += '</div>';
+
+  // C. Financiamiento
+  html += '<div style="margin-bottom:16px">';
+  html += secTitle('C. Actividades de Financiamiento');
+  if (varFin.length) {
+    varFin.sort(function(a,b){ return a.codigo.localeCompare(b.codigo); }).forEach(function(i){ html += row(i.nombre, i.efeSign, false); });
+  } else {
+    html += '<div style="padding:6px 8px;font-size:12px;color:var(--muted)">Sin movimientos en pasivo LP ni capital (22xx/3xxx)</div>';
+  }
+  html += subTot('Flujo neto de Financiamiento', totFin);
+  html += '</div>';
+
+  // Resumen final
+  var colorVar = variNeta >= 0 ? 'rgba(5,150,105,.12)' : 'rgba(220,38,38,.1)';
+  html += '<div class="rpt-total" style="background:' + colorVar + '"><span>VARIACI&Oacute;N NETA DE EFECTIVO</span><span>' + mxn(variNeta) + '</span></div>';
+  html += '<div class="rpt-row" style="margin-top:8px"><span class="nombre">Efectivo al inicio del periodo</span><span class="monto">' + mxn(efeIniVal) + '</span></div>';
+  html += '<div class="rpt-row" style="font-weight:700;background:var(--bg3);border-radius:4px"><span class="nombre">EFECTIVO AL FINAL DEL PERIODO</span><span class="monto">' + mxn(efeFin) + '</span></div>';
+
+  html += '<div class="rpt-check" style="background:' + (cuadra?'rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.3);color:#6ee7b7':'rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:#fca5a5') + '">';
+  html += cuadra ? '&#10003; EFE cuadra con saldo de cuentas de efectivo' : '&#9888; Diferencia de ' + mxn(diff) + ' &mdash; Verifica prefijos de cuentas de efectivo o pólizas pendientes';
+  html += '</div>';
+  html += '</div>';
+
+  out.innerHTML = html;
+  document.getElementById('btnImprimirReporte').style.display = '';
+};
 
 // ==================== AUXILIAR DE CUENTA ====================
 
