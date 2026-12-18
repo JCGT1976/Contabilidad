@@ -566,12 +566,7 @@
         </div>
         <!-- Controles -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
-          <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
-            <select id="satEmpresaSel" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
-              <option value="">Selecciona...</option>
-            </select>
-          </div>
+          <select id="satEmpresaSel" style="display:none"><option value="">—</option></select>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--muted)">Mes</label><br>
             <select id="satMes" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
@@ -681,12 +676,7 @@
         </div>
         <!-- Controles -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;padding:14px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
-          <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
-            <select id="rptEmpresaSel" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
-              <option value="">Selecciona...</option>
-            </select>
-          </div>
+          <select id="rptEmpresaSel" style="display:none"><option value="">—</option></select>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--muted)">Mes corte</label><br>
             <select id="rptMes" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
@@ -738,12 +728,7 @@
       <div class="card" style="margin-bottom:12px">
         <div style="font-size:14px;font-weight:700;margin-bottom:14px">&#127968; Cuentas Bancarias</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">
-          <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
-            <select id="concEmpresaSel" onchange="cargarCuentasBancarias(this.value)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
-              <option value="">Selecciona...</option>
-            </select>
-          </div>
+          <select id="concEmpresaSel" style="display:none"><option value="">—</option></select>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--muted)">Banco</label><br>
             <input type="text" id="concBanco" placeholder="BBVA / Santander..." style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
@@ -852,12 +837,7 @@
         </div>
         <!-- Controles -->
         <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-bottom:14px;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border);align-items:end">
-          <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
-            <select id="pptoEmpresaSel" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
-              <option value="">Selecciona...</option>
-            </select>
-          </div>
+          <select id="pptoEmpresaSel" style="display:none"><option value="">—</option></select>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
             <input type="number" id="pptoAnio" min="2024" max="2035" value="2027" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
@@ -881,12 +861,7 @@
         </div>
         <!-- Filtros -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;padding:14px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
-          <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
-            <select id="auxEmpresaSel" onchange="auxOnEmpresaChange(this.value)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
-              <option value="">Selecciona...</option>
-            </select>
-          </div>
+          <select id="auxEmpresaSel" style="display:none"><option value="">—</option></select>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--muted)">Cuenta</label><br>
             <input type="text" id="auxCuentaSearch" placeholder="C&oacute;digo o nombre..." oninput="auxBuscarCuenta(this.value)" autocomplete="off"
@@ -926,12 +901,7 @@
 
         <!-- Controles -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
-          <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
-            <select id="cierreEmpresaSel" onchange="cierreOnEmpresaChange(this.value)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
-              <option value="">Selecciona...</option>
-            </select>
-          </div>
+          <select id="cierreEmpresaSel" style="display:none"><option value="">—</option></select>
           <div>
             <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
             <input type="number" id="cierreAnio" min="2020" max="2035" value="2027" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
@@ -998,7 +968,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.9';
+const APP_VERSION = '2026.12.18.10';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1127,6 +1097,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     var target = tab.dataset.tab;
     document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t === tab); });
     document.querySelectorAll('.view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === target); });
+    _activeTabName = target;
     if (target === 'xml') { initXmlTab(); }
     if (target === 'polizas') { cargarEmpresasEnSelectores(); }
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
@@ -2427,39 +2398,30 @@ function satLog(msg, tipo) {
 }
 
 async function cargarEmpresasEnCierre() {
-  var sel = document.getElementById('cierreEmpresaSel');
-  if (!sel) return;
-  var res = await sb.from('cont_empresas').select('id,nombre_corto,rfc').order('nombre_corto');
-  if (res.error || !res.data) return;
-  var html = '<option value="">Selecciona...</option>';
-  res.data.forEach(function(e) {
-    html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>';
-  });
-  sel.innerHTML = html;
-  if (empresaActiva) { sel.value = empresaActiva.id; }
+  var cierreLog = document.getElementById('cierreLog');
+  if (!empresaActiva) {
+    if (cierreLog) { cierreLog.style.display='block'; cierreLog.style.background=''; cierreLog.style.border=''; cierreLog.style.color=''; cierreLog.innerHTML=noEmpresaMsg(); }
+    document.getElementById('cierreEstadoPanel') && (document.getElementById('cierreEstadoPanel').style.display='none');
+    return;
+  }
+  if (cierreLog) cierreLog.style.display='none';
   var cierreAnio = document.getElementById('cierreAnio');
   if (cierreAnio) cierreAnio.value = new Date().getFullYear();
 }
 
 async function cargarEmpresasEnSat() {
-  var sel = document.getElementById('satEmpresaSel');
-  if (!sel) return;
-  var res = await sb.from('cont_empresas').select('id,nombre_corto,rfc').order('nombre_corto');
-  if (res.error || !res.data) return;
-  var html = '<option value="">Selecciona...</option>';
-  res.data.forEach(function(e) {
-    html += '<option value="' + e.id + '" data-rfc="' + (e.rfc||'') + '">' + e.nombre_corto + '</option>';
-  });
-  sel.innerHTML = html;
-  // Pre-seleccionar empresa activa
-  if (empresaActiva) { sel.value = empresaActiva.id; }
-  // Pre-seleccionar mes actual
+  var satLog2 = document.getElementById('satLog');
+  if (!empresaActiva) {
+    if (satLog2) { satLog2.style.display='block'; satLog2.innerHTML=noEmpresaMsg(); }
+    return;
+  }
+  if (satLog2) { satLog2.style.display='none'; }
   var satMes = document.getElementById('satMes');
   if (satMes) satMes.value = new Date().getMonth() + 1;
 }
 
 window.exportarCatalogo = async function exportarCatalogo() {
-  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var empId = empActivaId();
   var mes   = document.getElementById('satMes').value;
   var anio  = document.getElementById('satAnio').value;
   var tipo  = document.getElementById('satTipoEnvio').value;
@@ -2508,7 +2470,7 @@ window.exportarCatalogo = async function exportarCatalogo() {
 };
 
 window.exportarBalanza = async function exportarBalanza() {
-  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var empId = empActivaId();
   var mes   = parseInt(document.getElementById('satMes').value);
   var anio  = parseInt(document.getElementById('satAnio').value);
   var tipo  = document.getElementById('satTipoEnvio').value;
@@ -2597,7 +2559,7 @@ window.exportarBalanza = async function exportarBalanza() {
 };
 
 window.exportarDiot = async function exportarDiot() {
-  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var empId = empActivaId();
   var mes   = parseInt(document.getElementById('satMes').value);
   var anio  = parseInt(document.getElementById('satAnio').value);
   if (!empId) { satLog('Selecciona una empresa primero.', 'err'); return; }
@@ -2719,7 +2681,7 @@ function satNumOrdenLabel() {
 }
 
 window.exportarPolizasXml = async function exportarPolizasXml() {
-  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var empId = empActivaId();
   var mes   = parseInt(document.getElementById('satMes').value);
   var anio  = parseInt(document.getElementById('satAnio').value);
   var tipo  = (document.getElementById('satTipoSolicitud') || {}).value || 'AF';
@@ -2855,6 +2817,32 @@ var EMPRESA_COLORS = {
 };
 var DEFAULT_COLOR = { bg: 'linear-gradient(135deg,#374151,#4b5563)', border: '#6b7280', label: '#9ca3af' };
 
+// ── Empresa activa: utilidades globales ──────────────────────────────────────
+function empActivaId() { return empresaActiva ? empresaActiva.id : null; }
+
+function noEmpresaMsg() {
+  return '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 20px;gap:14px;text-align:center">' +
+    '<div style="width:54px;height:54px;border-radius:14px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.45">&#127968;</div>' +
+    '<p style="font-size:13px;color:var(--muted);max-width:260px;line-height:1.5">Selecciona una empresa en el panel izquierdo para comenzar a trabajar</p>' +
+    '<button onclick="document.querySelector(\'[data-tab=empresas]\').click()" style="padding:7px 18px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer">&#8599; Ir a Empresas</button>' +
+    '</div>';
+}
+
+var _activeTabName = 'xml';
+
+function refreshCurrentTab() {
+  var t = _activeTabName;
+  if (t === 'xml')         initXmlTab();
+  if (t === 'polizas')     cargarEmpresasEnSelectores();
+  if (t === 'periodos')    cargarEmpresasEnPeriodos();
+  if (t === 'sat')         cargarEmpresasEnSat();
+  if (t === 'auxiliar')    cargarEmpresasEnAuxiliar();
+  if (t === 'reportes')    cargarEmpresasEnReportes();
+  if (t === 'presupuesto') cargarEmpresasEnPresupuesto();
+  if (t === 'cierre')      cargarEmpresasEnCierre();
+  if (t === 'conciliacion'){ var sel=document.getElementById('concEmpresaSel'); if(sel&&empresaActiva) sel.value=empresaActiva.id; }
+}
+
 function setEmpresaActiva(emp) {
   empresaActiva = emp;
   var nombre  = document.getElementById('empBannerNombre');
@@ -2884,6 +2872,9 @@ function setEmpresaActiva(emp) {
       regDiv.querySelector('span').style.color = clr.label;
     } else { regDiv.style.display = 'none'; }
   }
+  // Sincroniza todos los selectores y refresca el tab activo
+  syncAllEmpresaSelects(emp ? emp.id : null);
+  if (emp) refreshCurrentTab();
 }
 
 // Sincroniza todos los selectores de empresa con la empresa activa
@@ -2891,6 +2882,15 @@ function syncEmpresaSelects(empId) {
   ['xmlEmpresaSel','polizaFiltroEmpresa','periodoEmpresaSel'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el && empId) el.value = empId;
+  });
+}
+
+function syncAllEmpresaSelects(empId) {
+  ['xmlEmpresaSel','polizaFiltroEmpresa','periodoEmpresaSel',
+   'satEmpresaSel','rptEmpresaSel','pptoEmpresaSel','cierreEmpresaSel',
+   'auxEmpresaSel','concEmpresaSel'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { if (empId) el.value = empId; else el.value = ''; }
   });
 }
 
@@ -3133,21 +3133,20 @@ bootstrapAuth();
 // ==================== REPORTES: ESTADOS FINANCIEROS ====================
 
 async function cargarEmpresasEnReportes() {
-  var sel = document.getElementById('rptEmpresaSel');
-  if (!sel || sel.options.length > 1) return;
-  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto');
-  if (res.error || !res.data) return;
-  var html = '<option value="">Selecciona...</option>';
-  res.data.forEach(function(e) { html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
-  sel.innerHTML = html;
-  if (empresaActiva) sel.value = empresaActiva.id;
+  var out = document.getElementById('rptOutput');
+  if (!empresaActiva) {
+    if (out) out.innerHTML = noEmpresaMsg();
+    document.getElementById('btnImprimirReporte').style.display = 'none';
+    return;
+  }
+  if (out && out.innerHTML.includes('Ir a Empresas')) out.innerHTML = '';
   var rptMes = document.getElementById('rptMes');
   if (rptMes) rptMes.value = new Date().getMonth() + 1;
   document.getElementById('rptAnio').value = new Date().getFullYear();
 }
 
 window.generarReporte = async function generarReporte(tipo) {
-  var empId = parseInt(document.getElementById('rptEmpresaSel').value);
+  var empId = empActivaId();
   var mes   = parseInt(document.getElementById('rptMes').value);
   var anio  = parseInt(document.getElementById('rptAnio').value);
   var acum  = document.getElementById('rptErAcum').value === '1';
@@ -3332,18 +3331,17 @@ function imprimirReporte() {
 // ==================== PRESUPUESTO Y VARIANZAS ====================
 
 async function cargarEmpresasEnPresupuesto() {
-  var sel = document.getElementById('pptoEmpresaSel');
-  if (!sel || sel.options.length > 1) return;
-  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto');
-  if (res.error || !res.data) return;
-  var html = '<option value="">Selecciona...</option>';
-  res.data.forEach(function(e){ html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
-  sel.innerHTML = html;
-  if (empresaActiva) sel.value = empresaActiva.id;
+  var grid = document.getElementById('pptoGrid');
+  if (!empresaActiva) {
+    if (grid) grid.innerHTML = noEmpresaMsg();
+    return;
+  }
+  if (grid && grid.innerHTML.includes('Ir a Empresas')) grid.innerHTML = '';
+  document.getElementById('pptoAnio').value = new Date().getFullYear();
 }
 
 window.cargarPresupuestoGrid = async function cargarPresupuestoGrid() {
-  var empId = parseInt(document.getElementById('pptoEmpresaSel').value);
+  var empId = empActivaId();
   var anio  = parseInt(document.getElementById('pptoAnio').value);
   var grid  = document.getElementById('pptoGrid');
   if (!empId || !anio) { alert('Selecciona empresa y año'); return; }
@@ -3443,7 +3441,7 @@ function pptoFillRow(inp) {
 }
 
 window.guardarPresupuesto = async function guardarPresupuesto() {
-  var empId = parseInt(document.getElementById('pptoEmpresaSel').value);
+  var empId = empActivaId();
   var anio  = parseInt(document.getElementById('pptoAnio').value);
   var log   = document.getElementById('pptoLog');
   if (!empId || !anio) { alert('Selecciona empresa y año'); return; }
@@ -3491,7 +3489,7 @@ window.guardarPresupuesto = async function guardarPresupuesto() {
 };
 
 window.generarVarianzas = async function generarVarianzas() {
-  var empId = parseInt(document.getElementById('rptEmpresaSel').value);
+  var empId = empActivaId();
   var mes   = parseInt(document.getElementById('rptMes').value);
   var anio  = parseInt(document.getElementById('rptAnio').value);
   var acum  = document.getElementById('rptErAcum').value === '1';
@@ -3635,14 +3633,15 @@ window.generarVarianzas = async function generarVarianzas() {
 var concCtaBancos = [];
 
 async function cargarConciliacionUI() {
-  var sel = document.getElementById('concEmpresaSel');
-  if (!sel || sel.options.length > 1) return;
-  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto');
-  if (res.error || !res.data) return;
-  var html = '<option value="">Selecciona...</option>';
-  res.data.forEach(function(e){ html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
-  sel.innerHTML = html;
-  if (empresaActiva) { sel.value = empresaActiva.id; cargarCuentasBancarias(empresaActiva.id); }
+  var lista = document.getElementById('concListaBancos');
+  if (!empresaActiva) {
+    if (lista) lista.innerHTML = noEmpresaMsg();
+    document.getElementById('concPreview') && (document.getElementById('concPreview').innerHTML = '');
+    document.getElementById('concReporte') && (document.getElementById('concReporte').innerHTML = '');
+    return;
+  }
+  if (lista && lista.innerHTML.includes('Ir a Empresas')) lista.innerHTML = '';
+  cargarCuentasBancarias(empresaActiva.id);
   var concMes = document.getElementById('concMes');
   if (concMes) concMes.value = new Date().getMonth() + 1;
   document.getElementById('concAnio').value = new Date().getFullYear();
@@ -3677,7 +3676,7 @@ window.cargarCuentasBancarias = async function cargarCuentasBancarias(empId) {
 };
 
 window.guardarCuentaBancaria = async function guardarCuentaBancaria() {
-  var empId  = parseInt(document.getElementById('concEmpresaSel').value);
+  var empId  = empActivaId();
   var banco  = document.getElementById('concBanco').value.trim();
   var num    = document.getElementById('concNumero').value.trim();
   var ctaId  = parseInt(document.getElementById('concCtaId').value);
@@ -3699,7 +3698,7 @@ window.guardarCuentaBancaria = async function guardarCuentaBancaria() {
 var concCtaTimeout2 = null;
 window.concBuscarCuenta = function concBuscarCuenta(q) {
   clearTimeout(concCtaTimeout2);
-  var empId = document.getElementById('concEmpresaSel').value;
+  var empId = empActivaId();
   var dd = document.getElementById('concCtaDropdown');
   if (!empId || q.trim().length < 2) { dd.style.display = 'none'; return; }
   concCtaTimeout2 = setTimeout(async function() {
@@ -4250,7 +4249,7 @@ window.generarConsolidado = async function generarConsolidado() {
 // ==================== EFE — ESTADO DE FLUJO DE EFECTIVO (NIF B-2 Indirecto) ====================
 
 window.generarEFE = async function generarEFE() {
-  var empId   = parseInt(document.getElementById('rptEmpresaSel').value);
+  var empId   = empActivaId();
   var mes     = parseInt(document.getElementById('rptMes').value);
   var anio    = parseInt(document.getElementById('rptAnio').value);
   var acum    = document.getElementById('rptErAcum').value === '1';
@@ -4462,15 +4461,19 @@ window.generarEFE = async function generarEFE() {
 var auxCuentaTimeout = null;
 
 async function cargarEmpresasEnAuxiliar() {
-  var sel = document.getElementById('auxEmpresaSel');
-  if (!sel) return;
-  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto');
-  if (res.error || !res.data) return;
-  var html = '<option value="">Selecciona...</option>';
-  res.data.forEach(function(e) { html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
-  sel.innerHTML = html;
-  if (empresaActiva) sel.value = empresaActiva.id;
-  // Default fechas: 1er y ultimo dia del mes actual
+  var res_div = document.getElementById('auxResultado');
+  if (!empresaActiva) {
+    if (res_div) res_div.innerHTML = noEmpresaMsg();
+    document.getElementById('auxCuentaSearch').value = '';
+    document.getElementById('auxCuentaId').value = '';
+    return;
+  }
+  if (res_div && res_div.innerHTML.includes('Ir a Empresas')) res_div.innerHTML = '';
+  // Reset cuenta search when empresa changes
+  document.getElementById('auxCuentaSearch').value = '';
+  document.getElementById('auxCuentaId').value = '';
+  document.getElementById('auxCuentaLabel').textContent = '';
+  // Default fechas
   var hoy = new Date();
   var ini = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
   var fin = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
@@ -4487,7 +4490,7 @@ function auxOnEmpresaChange(empId) {
 
 window.auxBuscarCuenta = function auxBuscarCuenta(q) {
   clearTimeout(auxCuentaTimeout);
-  var empId = document.getElementById('auxEmpresaSel').value;
+  var empId = empActivaId();
   var dd = document.getElementById('auxCuentaDropdown');
   if (!empId || q.trim().length < 2) { dd.style.display = 'none'; return; }
   auxCuentaTimeout = setTimeout(async function() {
@@ -4530,7 +4533,7 @@ document.addEventListener('click', function(e) {
 });
 
 window.consultarAuxiliar = async function consultarAuxiliar() {
-  var empId   = parseInt(document.getElementById('auxEmpresaSel').value);
+  var empId   = empActivaId();
   var ctaId   = parseInt(document.getElementById('auxCuentaId').value);
   var fechaIni = document.getElementById('auxFechaIni').value;
   var fechaFin = document.getElementById('auxFechaFin').value;
@@ -4631,7 +4634,7 @@ function cierreOnEmpresaChange(empId) {
 }
 
 window.verificarCierre = async function verificarCierre() {
-  var empId  = parseInt(document.getElementById('cierreEmpresaSel').value);
+  var empId  = empActivaId();
   var anio   = parseInt(document.getElementById('cierreAnio').value);
   if (!empId || !anio) { alert('Selecciona empresa y ejercicio'); return; }
 
@@ -4667,7 +4670,7 @@ window.verificarCierre = async function verificarCierre() {
 };
 
 window.ejecutarCierre = async function ejecutarCierre() {
-  var empId  = parseInt(document.getElementById('cierreEmpresaSel').value);
+  var empId  = empActivaId();
   var anio   = parseInt(document.getElementById('cierreAnio').value);
   var cta    = (document.getElementById('cierreCtaUtil').value || '3140').trim();
   if (!empId || !anio) { alert('Selecciona empresa y ejercicio'); return; }
@@ -4715,7 +4718,7 @@ window.ejecutarCierre = async function ejecutarCierre() {
 };
 
 window.crearApertura = async function crearApertura() {
-  var empId  = parseInt(document.getElementById('cierreEmpresaSel').value);
+  var empId  = empActivaId();
   var anio   = parseInt(document.getElementById('cierreAnio').value);
   if (!empId || !anio) { alert('Selecciona empresa y ejercicio'); return; }
 
