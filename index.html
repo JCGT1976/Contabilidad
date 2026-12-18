@@ -294,6 +294,7 @@
     <div class="tab active" data-tab="xml">&#128194; XML / CFDIs</div>
     <div class="tab" data-tab="polizas">&#128221; P&oacute;lizas</div>
     <div class="tab" data-tab="periodos">&#128197; Periodos</div>
+    <div class="tab" data-tab="empresas">&#127970; Empresas</div>
   </nav>
 
   <main>
@@ -391,6 +392,67 @@
       </div>
     </div>
 
+    <!-- ══ TAB: Empresas ══ -->
+    <div class="view" data-view="empresas">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <span style="font-size:14px;font-weight:700">&#127970; Alta de Empresas</span>
+          <button onclick="abrirModalEmpresa()" class="only-write" style="padding:7px 14px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;cursor:pointer">+ Nueva Empresa</button>
+        </div>
+        <div id="empresasListaCont"><p style="text-align:center;color:var(--muted);padding:30px">Cargando...</p></div>
+      </div>
+    </div>
+
+    <!-- Modal Alta de Empresa -->
+    <div id="modalEmpresa" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto" onclick="if(event.target===this)cerrarModalEmpresa()">
+      <div style="background:var(--panel);border-radius:12px;padding:24px;width:100%;max-width:680px;margin:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span id="modalEmpresaTitulo" style="font-size:15px;font-weight:700">Nueva Empresa</span>
+          <button onclick="cerrarModalEmpresa()" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted)">&#10005;</button>
+        </div>
+        <form id="formEmpresa" onsubmit="guardarEmpresa(event)">
+          <input type="hidden" id="empId">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">C&oacute;digo corto *</label><br><input id="empCodigo" required placeholder="Ej. MIJT" maxlength="20" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px;text-transform:uppercase"></div>
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Nombre corto *</label><br><input id="empNombreCorto" required placeholder="Ej. Internacional" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+          </div>
+          <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:600;color:var(--muted)">Raz&oacute;n social / Nombre fiscal *</label><br><input id="empNombreFiscal" required placeholder="Ej. MI Technologies Internacional S.A. de C.V." style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">RFC *</label><br><input id="empRfc" required placeholder="Ej. MIJT800101AA0" maxlength="13" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px;text-transform:uppercase"></div>
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">R&eacute;gimen Fiscal SAT</label><br>
+              <select id="empRegimen" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px">
+                <option value="601">601 — General de Ley PM</option>
+                <option value="603">603 — PM fines no lucrativos</option>
+                <option value="606">606 — Arrendamiento</option>
+                <option value="612">612 — PF actividades empresariales</option>
+                <option value="621">621 — Incorporaci&oacute;n Fiscal</option>
+                <option value="626">626 — Simplificado de Confianza</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Giro / Tipo</label><br><input id="empGiro" placeholder="Ej. Maquila IMMEX, Transporte, Comercial" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">R&eacute;gimen especial</label><br><input id="empRegimenEsp" placeholder="Ej. IMMEX, IVA/IEPS" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+          </div>
+          <div style="margin-bottom:12px"><label style="font-size:11px;font-weight:600;color:var(--muted)">Domicilio Fiscal</label><br><input id="empDomicilio" placeholder="Calle, No., Col., C.P., Ciudad, Estado" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Fecha inicio operaciones</label><br><input type="date" id="empFechaInicio" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px"></div>
+            <div><label style="font-size:11px;font-weight:600;color:var(--muted)">Moneda funcional</label><br>
+              <select id="empMoneda" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-top:4px">
+                <option value="MXN">MXN — Peso Mexicano</option>
+                <option value="USD">USD — D&oacute;lar Americano</option>
+              </select>
+            </div>
+          </div>
+          <div id="empError" style="display:none;padding:8px 12px;background:rgba(220,38,38,.1);border:1px solid var(--danger);border-radius:6px;font-size:12px;color:var(--danger);margin-bottom:12px"></div>
+          <div style="display:flex;justify-content:flex-end;gap:10px">
+            <button type="button" onclick="cerrarModalEmpresa()" style="padding:9px 18px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;cursor:pointer;font-size:13px">Cancelar</button>
+            <button type="submit" id="btnGuardarEmpresa" style="padding:9px 20px;border:none;border-radius:8px;background:var(--success);color:#fff;font-weight:700;cursor:pointer;font-size:13px">&#128190; Guardar Empresa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </main>
 
   <div class="version-footer">
@@ -406,7 +468,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.16.3';
+const APP_VERSION = '2026.12.17.1';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -538,6 +600,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     if (target === 'xml') { initXmlTab(); }
     if (target === 'polizas') { cargarEmpresasEnSelectores(); }
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
+    if (target === 'empresas') { cargarListaEmpresas(); }
   });
 });
 
@@ -1796,6 +1859,145 @@ window.contabilizarLoteCompleto = async function contabilizarLoteCompleto(loteId
 };
 
 // ==================== Periodos (Sprint 1 · Paso 1) ====================
+
+// ==================== Alta de Empresas ====================
+
+async function cargarListaEmpresas() {
+  var cont = document.getElementById('empresasListaCont');
+  if (!cont) return;
+  cont.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px">Cargando...</p>';
+  var res = await sb.from('cont_empresas')
+    .select('id,codigo,nombre_corto,nombre_fiscal,rfc,regimen_fiscal,giro,activa,moneda_funcional')
+    .order('id', {ascending:true});
+  if (res.error) { cont.innerHTML = '<p style="color:var(--danger)">Error: ' + res.error.message + '</p>'; return; }
+  if (!res.data || !res.data.length) { cont.innerHTML = '<p style="color:var(--muted);text-align:center;padding:30px">Sin empresas registradas.</p>'; return; }
+  var rows = '';
+  res.data.forEach(function(e) {
+    var actBadge = e.activa !== false
+      ? '<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(22,163,74,.12);color:var(--success);font-weight:700">Activa</span>'
+      : '<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:rgba(220,38,38,.1);color:var(--danger);font-weight:700">Inactiva</span>';
+    var editBtn = puede('write')
+      ? '<button onclick="editarEmpresa(' + e.id + ')" style="padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--accent);font-size:11px;font-weight:600;cursor:pointer">Editar</button>'
+      : '';
+    rows += '<tr style="border-bottom:1px solid var(--border)">'
+      + '<td style="padding:10px 12px;font-weight:700;font-size:13px">' + (e.codigo || '—') + '</td>'
+      + '<td style="padding:10px 12px">' + (e.nombre_corto || '—') + '</td>'
+      + '<td style="padding:10px 12px;font-size:12px;color:var(--muted)">' + (e.nombre_fiscal || '—') + '</td>'
+      + '<td style="padding:10px 12px;font-family:monospace;font-size:12px">' + (e.rfc || '—') + '</td>'
+      + '<td style="padding:10px 12px;font-size:12px">' + (e.regimen_fiscal || '—') + '</td>'
+      + '<td style="padding:10px 12px;font-size:12px">' + (e.moneda_funcional || 'MXN') + '</td>'
+      + '<td style="padding:10px 12px">' + actBadge + '</td>'
+      + '<td style="padding:10px 12px">' + editBtn + '</td>'
+      + '</tr>';
+  });
+  cont.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">'
+    + '<thead style="background:var(--brand);color:#fff"><tr>'
+    + '<th style="padding:10px 12px;text-align:left">Código</th>'
+    + '<th style="padding:10px 12px;text-align:left">Nombre</th>'
+    + '<th style="padding:10px 12px;text-align:left">Razón Social</th>'
+    + '<th style="padding:10px 12px;text-align:left">RFC</th>'
+    + '<th style="padding:10px 12px;text-align:left">Régimen</th>'
+    + '<th style="padding:10px 12px;text-align:left">Moneda</th>'
+    + '<th style="padding:10px 12px;text-align:left">Status</th>'
+    + '<th style="padding:10px 12px"></th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function abrirModalEmpresa(emp) {
+  var f = document.getElementById('formEmpresa');
+  if (f) f.reset();
+  document.getElementById('empId').value         = emp ? emp.id : '';
+  document.getElementById('empCodigo').value     = emp ? (emp.codigo || '') : '';
+  document.getElementById('empNombreCorto').value= emp ? (emp.nombre_corto || '') : '';
+  document.getElementById('empNombreFiscal').value=emp ? (emp.nombre_fiscal || '') : '';
+  document.getElementById('empRfc').value        = emp ? (emp.rfc || '') : '';
+  document.getElementById('empRegimen').value    = emp ? (emp.regimen_fiscal || '601') : '601';
+  document.getElementById('empGiro').value       = emp ? (emp.giro || '') : '';
+  document.getElementById('empRegimenEsp').value = emp ? (emp.regimen_especial || '') : '';
+  document.getElementById('empDomicilio').value  = emp ? (emp.domicilio_fiscal || '') : '';
+  document.getElementById('empFechaInicio').value= emp ? (emp.fecha_inicio_operaciones || '') : '';
+  document.getElementById('empMoneda').value     = emp ? (emp.moneda_funcional || 'MXN') : 'MXN';
+  document.getElementById('modalEmpresaTitulo').textContent = emp ? 'Editar Empresa' : 'Nueva Empresa';
+  document.getElementById('empError').style.display = 'none';
+  document.getElementById('modalEmpresa').style.display = 'flex';
+}
+
+function cerrarModalEmpresa() {
+  document.getElementById('modalEmpresa').style.display = 'none';
+}
+
+window.editarEmpresa = async function(id) {
+  var res = await sb.from('cont_empresas').select('*').eq('id', id).single();
+  if (res.error) { alert('Error: ' + res.error.message); return; }
+  abrirModalEmpresa(res.data);
+};
+
+window.guardarEmpresa = async function(e) {
+  e.preventDefault();
+  var errDiv = document.getElementById('empError');
+  var btn    = document.getElementById('btnGuardarEmpresa');
+  errDiv.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Guardando...';
+
+  var id = document.getElementById('empId').value;
+  var payload = {
+    codigo:                     document.getElementById('empCodigo').value.trim().toUpperCase(),
+    nombre_corto:               document.getElementById('empNombreCorto').value.trim(),
+    nombre_fiscal:              document.getElementById('empNombreFiscal').value.trim(),
+    rfc:                        document.getElementById('empRfc').value.trim().toUpperCase(),
+    regimen_fiscal:             document.getElementById('empRegimen').value,
+    giro:                       document.getElementById('empGiro').value.trim() || null,
+    regimen_especial:           document.getElementById('empRegimenEsp').value.trim() || null,
+    domicilio_fiscal:           document.getElementById('empDomicilio').value.trim() || null,
+    fecha_inicio_operaciones:   document.getElementById('empFechaInicio').value || null,
+    moneda_funcional:           document.getElementById('empMoneda').value,
+    activa:                     true,
+    usuario_creo:               currentUserRow ? currentUserRow.username : 'SIF'
+  };
+
+  var res;
+  if (id) {
+    // Editar
+    res = await sb.from('cont_empresas').update(payload).eq('id', parseInt(id)).select().single();
+  } else {
+    // Alta nueva
+    res = await sb.from('cont_empresas').insert(payload).select().single();
+  }
+
+  if (res.error) {
+    errDiv.textContent = 'Error: ' + res.error.message;
+    errDiv.style.display = 'block';
+    btn.disabled = false; btn.textContent = '\uD83D\uDCBE Guardar Empresa';
+    return;
+  }
+
+  // Si es empresa nueva: crear reglas genéricas de contabilización
+  if (!id) {
+    var newEmpId = res.data.id;
+    var reglas = [
+      { nombre: 'Facturas Emitidas - Ingreso', tipo_cfdi: 'I',
+        movimientos: '[{"cuenta":"1130","es_cargo":true,"base":"total","concepto":"Clientes"},{"cuenta":"4110","es_cargo":false,"base":"subtotal","concepto":"Ingresos"},{"cuenta":"2140","es_cargo":false,"base":"iva_16","concepto":"IVA Trasladado 16%"}]' },
+      { nombre: 'Facturas Recibidas - Gasto General', tipo_cfdi: 'E',
+        movimientos: '[{"cuenta":"6210","es_cargo":true,"base":"subtotal","concepto":"Gasto administracion"},{"cuenta":"1180","es_cargo":true,"base":"iva_16","concepto":"IVA Acreditable 16%"},{"cuenta":"2110","es_cargo":false,"base":"total","concepto":"Proveedores"}]' },
+      { nombre: 'Nomina', tipo_cfdi: 'N',
+        movimientos: '[{"cuenta":"5110","es_cargo":true,"base":"total","concepto":"Sueldos y salarios"},{"cuenta":"2130","es_cargo":false,"base":"total","concepto":"Nomina por pagar"}]' },
+      { nombre: 'Complemento de Pago', tipo_cfdi: 'P',
+        movimientos: '[{"cuenta":"2110","es_cargo":true,"base":"total","concepto":"Cancelacion CxP"},{"cuenta":"1110","es_cargo":false,"base":"total","concepto":"Bancos"}]' }
+    ];
+    var regInsert = reglas.map(function(r) {
+      return { empresa_id: newEmpId, nombre: r.nombre, tipo_cfdi: r.tipo_cfdi,
+               es_generico: true, prioridad: 1, activa: true, movimientos: r.movimientos };
+    });
+    await sb.from('cont_reglas_cfdi').insert(regInsert);
+  }
+
+  cerrarModalEmpresa();
+  cargarListaEmpresas();
+  // Refrescar selectores en otras tabs
+  xmlLoadEmpresas();
+  cargarEmpresasEnSelectores();
+  cargarEmpresasEnPeriodos();
+};
 
 async function cargarEmpresasEnPeriodos() {
   var selEmp  = document.getElementById('periodoEmpresaSel');
