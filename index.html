@@ -385,6 +385,7 @@
     <div class="tab" data-tab="periodos"><span class="tab-icon">&#128197;</span> Periodos</div>
     <div class="sidebar-label" style="margin-top:8px">SAT</div>
     <div class="tab" data-tab="sat"><span class="tab-icon">&#128228;</span> Contabilidad-e</div>
+    <div class="tab" data-tab="cierre"><span class="tab-icon">&#128274;</span> Cierre</div>
 
     <!-- ── Pie del sidebar ── -->
     <div style="margin-top:auto;padding:16px 14px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:20px">
@@ -628,6 +629,74 @@
       </div>
     </div>
 
+    <!-- ══ TAB: CIERRE DE EJERCICIO ══ -->
+    <div class="view" data-view="cierre">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+          <div>
+            <div style="font-size:14px;font-weight:700">&#128274; Cierre de Ejercicio</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">P&oacute;liza autom&aacute;tica &middot; Salda 4xxx/5xxx/6xxx &rarr; Utilidad del Ejercicio &middot; Apertura nuevo ejercicio</div>
+          </div>
+        </div>
+
+        <!-- Controles -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
+            <select id="cierreEmpresaSel" onchange="cierreOnEmpresaChange(this.value)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="">Selecciona...</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
+            <input type="number" id="cierreAnio" min="2020" max="2035" value="2027" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Cta. Utilidad del Ejercicio</label><br>
+            <input type="text" id="cierreCtaUtil" value="3140" placeholder="ej. 3140" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button onclick="verificarCierre()" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:13px;font-weight:600;cursor:pointer">
+              &#128269; Verificar estado
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel de estado periodos -->
+        <div id="cierreEstadoPanel" style="display:none;margin-bottom:20px;padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">Estado de Periodos</div>
+          <div id="cierrePeriodosGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px"></div>
+          <div id="cierreResumen" style="margin-top:12px;font-size:12px;color:var(--muted)"></div>
+        </div>
+
+        <!-- Acciones -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <!-- Cierre -->
+          <div style="border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;background:var(--bg)">
+            <div style="font-size:28px;margin-bottom:8px">&#128274;</div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">Cierre de Ejercicio</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Genera p&oacute;liza PD que salda cuentas 4xxx / 5xxx / 6xxx</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Registra Utilidad o P&eacute;rdida en la cuenta indicada</div>
+            <button onclick="ejecutarCierre()" id="btnEjecutarCierre" style="width:100%;padding:9px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;font-size:13px;cursor:pointer">
+              Ejecutar Cierre
+            </button>
+          </div>
+          <!-- Apertura -->
+          <div style="border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;background:var(--bg)">
+            <div style="font-size:28px;margin-bottom:8px">&#128275;</div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">Apertura de Ejercicio</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Crea 12 periodos del ejercicio siguiente</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">P&oacute;liza de apertura con saldos BG (1xxx / 2xxx / 3xxx)</div>
+            <button onclick="crearApertura()" id="btnCrearApertura" style="width:100%;padding:9px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:13px;cursor:pointer">
+              Crear Apertura Ejercicio +1
+            </button>
+          </div>
+        </div>
+
+        <div id="cierreLog" style="display:none;margin-top:14px;padding:12px 16px;border-radius:8px;font-size:12px"></div>
+      </div>
+    </div>
+
   </main>
   </div><!-- /app-body -->
 
@@ -644,7 +713,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.1';
+const APP_VERSION = '2026.12.18.2';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -778,6 +847,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
     if (target === 'empresas') { cargarListaEmpresas(); }
     if (target === 'sat')      { cargarEmpresasEnSat(); }
+    if (target === 'cierre')   { cargarEmpresasEnCierre(); }
   });
 });
 
@@ -2066,6 +2136,21 @@ function satLog(msg, tipo) {
   el.textContent = msg;
 }
 
+async function cargarEmpresasEnCierre() {
+  var sel = document.getElementById('cierreEmpresaSel');
+  if (!sel) return;
+  var res = await sb.from('cont_empresas').select('id,nombre_corto,rfc').order('nombre_corto');
+  if (res.error || !res.data) return;
+  var html = '<option value="">Selecciona...</option>';
+  res.data.forEach(function(e) {
+    html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>';
+  });
+  sel.innerHTML = html;
+  if (empresaActiva) { sel.value = empresaActiva.id; }
+  var cierreAnio = document.getElementById('cierreAnio');
+  if (cierreAnio) cierreAnio.value = new Date().getFullYear();
+}
+
 async function cargarEmpresasEnSat() {
   var sel = document.getElementById('satEmpresaSel');
   if (!sel) return;
@@ -2629,6 +2714,140 @@ setInterval(checkForUpdates, 5 * 60 * 1000); // cada 5 min
 
 // ==================== Init ====================
 bootstrapAuth();
+
+// ==================== CIERRE DE EJERCICIO ====================
+
+function cierreOnEmpresaChange(empId) {
+  if (empId) verificarCierre();
+}
+
+window.verificarCierre = async function verificarCierre() {
+  var empId  = parseInt(document.getElementById('cierreEmpresaSel').value);
+  var anio   = parseInt(document.getElementById('cierreAnio').value);
+  if (!empId || !anio) { alert('Selecciona empresa y ejercicio'); return; }
+
+  var panel  = document.getElementById('cierreEstadoPanel');
+  var grid   = document.getElementById('cierrePeriodosGrid');
+  var resumen = document.getElementById('cierreResumen');
+  grid.innerHTML = '<span style="color:var(--muted);font-size:12px">Cargando...</span>';
+  panel.style.display = 'block';
+
+  var r = await sb.rpc('fn_get_periodos_anio', { p_empresa_id: empId, p_anio: anio });
+  if (r.error) { grid.innerHTML = '<span style="color:var(--danger);font-size:12px">' + r.error.message + '</span>'; return; }
+
+  var meses   = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var abiertos = 0;
+  grid.innerHTML = '';
+  (r.data || []).forEach(function(p) {
+    var cerrado = p.cerrado;
+    if (!cerrado) abiertos++;
+    var color = cerrado ? '#059669' : '#dc2626';
+    var bg    = cerrado ? 'rgba(5,150,105,.12)' : 'rgba(220,38,38,.12)';
+    var label = cerrado ? '&#10003;' : '&#8226;';
+    grid.innerHTML += '<div style="text-align:center;padding:8px 4px;border-radius:8px;background:' + bg + ';border:1px solid ' + color + '">' +
+      '<div style="font-size:9px;font-weight:700;color:var(--muted)">' + meses[p.mes - 1] + '</div>' +
+      '<div style="font-size:14px;color:' + color + '">' + label + '</div>' +
+      '</div>';
+  });
+
+  if (abiertos === 0) {
+    resumen.innerHTML = '<span style="color:#059669;font-weight:700">&#10003; Todos los periodos cerrados &mdash; listo para ejecutar el cierre de ejercicio.</span>';
+  } else {
+    resumen.innerHTML = '<span style="color:#dc2626;font-weight:700">&#9888; ' + abiertos + ' periodo(s) abiertos. Cierralos antes de ejecutar el cierre.</span>';
+  }
+};
+
+window.ejecutarCierre = async function ejecutarCierre() {
+  var empId  = parseInt(document.getElementById('cierreEmpresaSel').value);
+  var anio   = parseInt(document.getElementById('cierreAnio').value);
+  var cta    = (document.getElementById('cierreCtaUtil').value || '3140').trim();
+  if (!empId || !anio) { alert('Selecciona empresa y ejercicio'); return; }
+
+  var log = document.getElementById('cierreLog');
+  if (!confirm('Ejecutar CIERRE DE EJERCICIO ' + anio + '?\n\nEsto generara una poliza PD que salda todas las cuentas 4xxx / 5xxx / 6xxx y registra la Utilidad/Perdida en la cuenta ' + cta + '.\n\nEsta operacion no se puede deshacer.')) return;
+
+  log.style.display = 'block';
+  log.style.background = 'rgba(255,255,255,.04)';
+  log.style.border = '1px solid var(--border)';
+  log.style.color = 'var(--muted)';
+  log.textContent = 'Ejecutando cierre...';
+  document.getElementById('btnEjecutarCierre').disabled = true;
+
+  var r = await sb.rpc('fn_cierre_ejercicio', {
+    p_empresa_id:   empId,
+    p_anio:         anio,
+    p_cta_utilidad: cta
+  });
+
+  document.getElementById('btnEjecutarCierre').disabled = false;
+
+  if (r.error || (r.data && r.data.ok === false)) {
+    var msg = r.error ? r.error.message : r.data.error;
+    log.style.background = 'rgba(220,38,38,.12)';
+    log.style.border = '1px solid rgba(220,38,38,.4)';
+    log.style.color = '#fca5a5';
+    log.textContent = 'Error: ' + msg;
+    return;
+  }
+
+  var d = r.data;
+  var utilLabel = d.utilidad >= 0 ? 'UTILIDAD' : 'PERDIDA';
+  var utilColor = d.utilidad >= 0 ? '#059669' : '#dc2626';
+  log.style.background = 'rgba(5,150,105,.08)';
+  log.style.border = '1px solid rgba(5,150,105,.3)';
+  log.style.color = '#6ee7b7';
+  log.innerHTML =
+    '<strong style="color:#6ee7b7">Cierre ejecutado correctamente</strong><br>' +
+    'Poliza: ' + d.numero + ' &nbsp;&bull;&nbsp; ID: ' + d.poliza_id + '<br>' +
+    'Ingresos: $' + parseFloat(d.ingresos || 0).toLocaleString('es-MX', {minimumFractionDigits:2}) + '<br>' +
+    'Costos/Gastos: $' + parseFloat(d.gastos || 0).toLocaleString('es-MX', {minimumFractionDigits:2}) + '<br>' +
+    '<strong style="color:' + utilColor + '">' + utilLabel + ': $' + Math.abs(parseFloat(d.utilidad || 0)).toLocaleString('es-MX', {minimumFractionDigits:2}) + '</strong><br>' +
+    'Renglones: ' + d.renglones;
+};
+
+window.crearApertura = async function crearApertura() {
+  var empId  = parseInt(document.getElementById('cierreEmpresaSel').value);
+  var anio   = parseInt(document.getElementById('cierreAnio').value);
+  if (!empId || !anio) { alert('Selecciona empresa y ejercicio'); return; }
+
+  var anioNuevo = anio + 1;
+  var log = document.getElementById('cierreLog');
+  if (!confirm('Crear APERTURA del ejercicio ' + anioNuevo + '?\n\nSe crearan los 12 periodos de ' + anioNuevo + ' y una poliza de apertura con los saldos del Balance General al 31-Dic-' + anio + '.')) return;
+
+  log.style.display = 'block';
+  log.style.background = 'rgba(255,255,255,.04)';
+  log.style.border = '1px solid var(--border)';
+  log.style.color = 'var(--muted)';
+  log.textContent = 'Creando apertura ejercicio ' + anioNuevo + '...';
+  document.getElementById('btnCrearApertura').disabled = true;
+
+  var r = await sb.rpc('fn_apertura_ejercicio', {
+    p_empresa_id:  empId,
+    p_anio_origen: anio
+  });
+
+  document.getElementById('btnCrearApertura').disabled = false;
+
+  if (r.error || (r.data && r.data.ok === false)) {
+    var msg = r.error ? r.error.message : r.data.error;
+    log.style.background = 'rgba(220,38,38,.12)';
+    log.style.border = '1px solid rgba(220,38,38,.4)';
+    log.style.color = '#fca5a5';
+    log.textContent = 'Error: ' + msg;
+    return;
+  }
+
+  var d = r.data;
+  log.style.background = 'rgba(5,150,105,.08)';
+  log.style.border = '1px solid rgba(5,150,105,.3)';
+  log.style.color = '#6ee7b7';
+  log.innerHTML =
+    '<strong style="color:#6ee7b7">Apertura ' + d.anio_nuevo + ' creada correctamente</strong><br>' +
+    'Poliza: ' + d.numero + ' &nbsp;&bull;&nbsp; ID: ' + d.poliza_id + '<br>' +
+    'Periodos creados: ' + d.periodos + ' (Ene-Dic ' + d.anio_nuevo + ')<br>' +
+    'Renglones BG: ' + d.renglones_bg;
+};
+
 
 </script>
 
