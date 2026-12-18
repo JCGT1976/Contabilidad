@@ -388,6 +388,7 @@
     <div class="tab" data-tab="auxiliar"><span class="tab-icon">&#128202;</span> Auxiliar</div>
     <div class="tab" data-tab="reportes"><span class="tab-icon">&#128196;</span> Reportes</div>
     <div class="tab" data-tab="presupuesto"><span class="tab-icon">&#128181;</span> Presupuesto</div>
+    <div class="tab" data-tab="conciliacion"><span class="tab-icon">&#127968;</span> Conciliaci&oacute;n</div>
     <div class="tab" data-tab="grupo"><span class="tab-icon">&#127758;</span> Grupo</div>
     <div class="tab" data-tab="cierre"><span class="tab-icon">&#128274;</span> Cierre</div>
 
@@ -732,6 +733,85 @@
       </div>
     </div>
 
+    <!-- ══ TAB: CONCILIACIÓN BANCARIA ══ -->
+    <div class="view" data-view="conciliacion">
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">&#127968; Cuentas Bancarias</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
+            <select id="concEmpresaSel" onchange="cargarCuentasBancarias(this.value)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="">Selecciona...</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Banco</label><br>
+            <input type="text" id="concBanco" placeholder="BBVA / Santander..." style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">No. Cuenta</label><br>
+            <input type="text" id="concNumero" placeholder="xxxx1234" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Cuenta contable</label><br>
+            <input type="text" id="concCtaSearch" placeholder="C&oacute;digo o nombre..." oninput="concBuscarCuenta(this.value)" autocomplete="off" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+            <div id="concCtaDropdown" style="display:none;position:absolute;z-index:999;background:var(--panel);border:1px solid var(--border);border-radius:8px;max-height:180px;overflow-y:auto;width:240px;box-shadow:0 8px 24px rgba(0,0,0,.4);margin-top:2px"></div>
+            <input type="hidden" id="concCtaId">
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button onclick="guardarCuentaBancaria()" style="width:100%;padding:9px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;cursor:pointer">+ Registrar banco</button>
+          </div>
+        </div>
+        <div id="concListaBancos" style="font-size:12px;color:var(--muted)">Selecciona empresa para ver cuentas registradas.</div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">&#128229; Importar Estado de Cuenta</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Pega desde Excel o CSV del banco &middot; Formato: Fecha <code>Tab</code> Concepto <code>Tab</code> Dep&oacute;sitos <code>Tab</code> Retiros</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Cuenta bancaria</label><br>
+            <select id="concCtaBanSel" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="">Selecciona...</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Mes</label><br>
+            <select id="concMes" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="1">01 Ene</option><option value="2">02 Feb</option><option value="3">03 Mar</option><option value="4">04 Abr</option><option value="5">05 May</option><option value="6">06 Jun</option>
+              <option value="7">07 Jul</option><option value="8">08 Ago</option><option value="9">09 Sep</option><option value="10">10 Oct</option><option value="11">11 Nov</option><option value="12">12 Dic</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
+            <input type="number" id="concAnio" value="2027" min="2020" max="2035" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+        </div>
+        <textarea id="concPaste" rows="6" placeholder="Pega aqu&iacute; el estado de cuenta desde Excel del banco:&#10;01/01/2027&#9;DEPOSITO CLIENTE&#9;50000.00&#9;&#10;15/01/2027&#9;PAGO PROVEEDOR&#9;&#9;12500.00&#10;31/01/2027&#9;COMISION BANCARIA&#9;&#9;450.00" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:12px;font-family:monospace;resize:vertical;line-height:1.6"></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <button onclick="previsualizarEstadoCuenta()" style="padding:8px 16px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">&#128269; Previsualizar</button>
+          <button onclick="importarYConciliar()" style="padding:8px 16px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;cursor:pointer">&#128190; Importar y conciliar</button>
+        </div>
+        <div id="concPreview"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">&#128203; Reporte de Conciliaci&oacute;n</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Conciliaci&oacute;n banco vs libros</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <select id="concRptCtaSel" style="padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--panel);color:var(--text);min-width:200px"><option value="">Cuenta bancaria...</option></select>
+          <select id="concRptMes" style="padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--panel);color:var(--text)">
+            <option value="1">01 Ene</option><option value="2">02 Feb</option><option value="3">03 Mar</option><option value="4">04 Abr</option><option value="5">05 May</option><option value="6">06 Jun</option>
+            <option value="7">07 Jul</option><option value="8">08 Ago</option><option value="9">09 Sep</option><option value="10">10 Oct</option><option value="11">11 Nov</option><option value="12">12 Dic</option>
+          </select>
+          <input type="number" id="concRptAnio" value="2027" min="2020" max="2035" style="width:80px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--panel);color:var(--text)">
+          <button onclick="generarReporteConciliacion()" style="padding:8px 18px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer">&#9654; Generar</button>
+          <button onclick="imprimirConciliacion()" id="btnImprimirConc" style="display:none;padding:8px 14px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;cursor:pointer">&#128424; Imprimir</button>
+        </div>
+        <div id="concReporte"></div>
+      </div>
+    </div>
+
     <!-- ══ TAB: GRUPO (Dashboard Ejecutivo) ══ -->
     <div class="view" data-view="grupo">
       <div class="card">
@@ -918,7 +998,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.8';
+const APP_VERSION = '2026.12.18.9';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1052,6 +1132,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
     if (target === 'empresas') { cargarListaEmpresas(); }
     if (target === 'sat')      { cargarEmpresasEnSat(); }
+    if (target === 'conciliacion'){ cargarConciliacionUI(); }
     if (target === 'grupo')       { initDashboardGrupo(); }
     if (target === 'reportes')    { cargarEmpresasEnReportes(); }
     if (target === 'presupuesto') { cargarEmpresasEnPresupuesto(); }
@@ -3548,6 +3629,377 @@ window.generarVarianzas = async function generarVarianzas() {
   out.innerHTML = html;
   document.getElementById('btnImprimirReporte').style.display = '';
 };
+
+// ==================== CONCILIACIÓN BANCARIA ====================
+
+var concCtaBancos = [];
+
+async function cargarConciliacionUI() {
+  var sel = document.getElementById('concEmpresaSel');
+  if (!sel || sel.options.length > 1) return;
+  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto');
+  if (res.error || !res.data) return;
+  var html = '<option value="">Selecciona...</option>';
+  res.data.forEach(function(e){ html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
+  sel.innerHTML = html;
+  if (empresaActiva) { sel.value = empresaActiva.id; cargarCuentasBancarias(empresaActiva.id); }
+  var concMes = document.getElementById('concMes');
+  if (concMes) concMes.value = new Date().getMonth() + 1;
+  document.getElementById('concAnio').value = new Date().getFullYear();
+  document.getElementById('concRptAnio').value = new Date().getFullYear();
+}
+
+window.cargarCuentasBancarias = async function cargarCuentasBancarias(empId) {
+  if (!empId) return;
+  var res = await sb.from('cont_cuentas_bancarias')
+    .select('id,banco,cuenta_numero,cuenta_id')
+    .eq('empresa_id', empId).eq('activa', true).order('banco');
+  concCtaBancos = res.data || [];
+
+  var lista = document.getElementById('concListaBancos');
+  var selImp = document.getElementById('concCtaBanSel');
+  var selRpt = document.getElementById('concRptCtaSel');
+
+  if (!concCtaBancos.length) {
+    lista.innerHTML = '<span style="color:var(--muted)">Sin cuentas bancarias registradas. Agrega la primera arriba.</span>';
+    [selImp, selRpt].forEach(function(s){ if(s) s.innerHTML = '<option value="">Sin cuentas...</option>'; });
+    return;
+  }
+
+  var optHtml = '<option value="">Selecciona...</option>';
+  concCtaBancos.forEach(function(b){ optHtml += '<option value="' + b.id + '">' + b.banco + (b.cuenta_numero ? ' ' + b.cuenta_numero : '') + '</option>'; });
+  [selImp, selRpt].forEach(function(s){ if(s) s.innerHTML = optHtml; });
+
+  lista.innerHTML = concCtaBancos.map(function(b){
+    return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;margin:3px;font-size:11px">' +
+      '&#127968; <strong>' + b.banco + '</strong>' + (b.cuenta_numero ? ' &nbsp;' + b.cuenta_numero : '') + '</span>';
+  }).join('');
+};
+
+window.guardarCuentaBancaria = async function guardarCuentaBancaria() {
+  var empId  = parseInt(document.getElementById('concEmpresaSel').value);
+  var banco  = document.getElementById('concBanco').value.trim();
+  var num    = document.getElementById('concNumero').value.trim();
+  var ctaId  = parseInt(document.getElementById('concCtaId').value);
+  if (!empId) { alert('Selecciona empresa'); return; }
+  if (!banco) { alert('Escribe el nombre del banco'); return; }
+  var r = await sb.from('cont_cuentas_bancarias').insert({
+    empresa_id: empId, banco, cuenta_numero: num || null,
+    cuenta_id: ctaId || null, usuario_creo: currentUsername || 'SIF'
+  });
+  if (r.error) { alert('Error: ' + r.error.message); return; }
+  document.getElementById('concBanco').value = '';
+  document.getElementById('concNumero').value = '';
+  document.getElementById('concCtaSearch').value = '';
+  document.getElementById('concCtaId').value = '';
+  cargarCuentasBancarias(empId);
+};
+
+// Busca cuenta contable para linkear
+var concCtaTimeout2 = null;
+window.concBuscarCuenta = function concBuscarCuenta(q) {
+  clearTimeout(concCtaTimeout2);
+  var empId = document.getElementById('concEmpresaSel').value;
+  var dd = document.getElementById('concCtaDropdown');
+  if (!empId || q.trim().length < 2) { dd.style.display = 'none'; return; }
+  concCtaTimeout2 = setTimeout(async function() {
+    var res = await sb.from('cont_catalogo_cuentas').select('id,codigo,nombre')
+      .eq('empresa_id', empId).eq('activa', true)
+      .or('codigo.ilike.%' + q + '%,nombre.ilike.%' + q + '%').order('codigo').limit(15);
+    if (!res.data || !res.data.length) { dd.style.display = 'none'; return; }
+    dd.innerHTML = '';
+    res.data.forEach(function(c) {
+      var item = document.createElement('div');
+      item.style.cssText = 'padding:7px 12px;cursor:pointer;font-size:12px;border-bottom:1px solid var(--border)';
+      item.innerHTML = '<span style="font-family:monospace;color:var(--accent)">' + c.codigo + '</span> ' + c.nombre;
+      item.addEventListener('mouseenter', function(){ item.style.background = 'var(--bg3)'; });
+      item.addEventListener('mouseleave', function(){ item.style.background = ''; });
+      item.addEventListener('click', function() {
+        document.getElementById('concCtaId').value = c.id;
+        document.getElementById('concCtaSearch').value = c.codigo + ' — ' + c.nombre;
+        dd.style.display = 'none';
+      });
+      dd.appendChild(item);
+    });
+    var inp = document.getElementById('concCtaSearch');
+    var r2 = inp.getBoundingClientRect();
+    dd.style.top = (r2.bottom + window.scrollY + 2) + 'px';
+    dd.style.left = r2.left + 'px';
+    dd.style.display = 'block';
+  }, 280);
+};
+document.addEventListener('click', function(e) {
+  var dd = document.getElementById('concCtaDropdown');
+  if (dd && !dd.contains(e.target) && e.target.id !== 'concCtaSearch') dd.style.display = 'none';
+});
+
+// Parser de estado de cuenta
+function parsearEstadoCuenta(text) {
+  var lines = text.trim().split(/\r?\n/).filter(function(l){ return l.trim(); });
+  var movs = [];
+  lines.forEach(function(line) {
+    // Detectar separador: tab o coma
+    var cols = line.includes('\t') ? line.split('\t') : line.split(',');
+    if (cols.length < 3) return;
+
+    // Intentar parsear fecha en columna 0
+    var rawDate = cols[0].trim();
+    var fecha = parsearFecha(rawDate);
+    if (!fecha) return; // saltar encabezados
+
+    var concepto = (cols[1] || '').trim();
+    var referencia = '';
+    var dep = 0, ret = 0;
+
+    // Detectar si columna 2 y 3 son deposito/retiro o si hay 3 cols con monto
+    if (cols.length >= 4) {
+      dep = parsearMonto(cols[2]);
+      ret = parsearMonto(cols[3]);
+      if (cols.length >= 5) referencia = (cols[4] || '').trim();
+    } else if (cols.length === 3) {
+      // Solo un monto — interpretar por signo
+      var m = parsearMonto(cols[2]);
+      if (m >= 0) dep = m; else ret = -m;
+    }
+
+    if (dep === 0 && ret === 0) return;
+    movs.push({ fecha, concepto, referencia, deposito: dep, retiro: ret });
+  });
+  return movs;
+}
+
+function parsearFecha(s) {
+  s = s.replace(/['"]/g, '').trim();
+  var m;
+  // DD/MM/YYYY o DD-MM-YYYY
+  m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return m[3] + '-' + m[2].padStart(2,'0') + '-' + m[1].padStart(2,'0');
+  // MM/DD/YYYY
+  m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m && parseInt(m[1]) > 12) return m[3] + '-' + m[1].padStart(2,'0') + '-' + m[2].padStart(2,'0');
+  // YYYY-MM-DD
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) return m[1] + '-' + m[2].padStart(2,'0') + '-' + m[3].padStart(2,'0');
+  return null;
+}
+
+function parsearMonto(s) {
+  if (!s) return 0;
+  return parseFloat(String(s).replace(/[',\s]/g,'').replace(/[()]/g,'')) || 0;
+}
+
+window.previsualizarEstadoCuenta = function previsualizarEstadoCuenta() {
+  var text = document.getElementById('concPaste').value;
+  var prev = document.getElementById('concPreview');
+  if (!text.trim()) { prev.innerHTML = ''; return; }
+  var movs = parsearEstadoCuenta(text);
+  if (!movs.length) { prev.innerHTML = '<p style="color:var(--muted);font-size:12px;margin-top:10px">Sin movimientos detectados. Verifica el formato.</p>'; return; }
+  var mxn = function(n){ return n>0?'$'+parseFloat(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}):''; };
+  var html = '<div style="margin-top:12px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">';
+  html += '<thead><tr style="background:var(--bg3)"><th style="padding:6px 8px;text-align:left">Fecha</th><th style="padding:6px 8px;text-align:left">Concepto</th><th style="padding:6px 8px;text-align:right">Dep&oacute;sitos</th><th style="padding:6px 8px;text-align:right">Retiros</th></tr></thead><tbody>';
+  movs.forEach(function(m){
+    html += '<tr style="border-bottom:1px solid var(--border)"><td style="padding:5px 8px">' + m.fecha + '</td><td style="padding:5px 8px">' + m.concepto + '</td><td style="padding:5px 8px;text-align:right;color:#6ee7b7">' + mxn(m.deposito) + '</td><td style="padding:5px 8px;text-align:right;color:#fca5a5">' + mxn(m.retiro) + '</td></tr>';
+  });
+  html += '</tbody></table><p style="font-size:11px;color:var(--muted);padding:6px 0">' + movs.length + ' movimientos detectados</p></div>';
+  prev.innerHTML = html;
+};
+
+window.importarYConciliar = async function importarYConciliar() {
+  var ctaBanId = parseInt(document.getElementById('concCtaBanSel').value);
+  var mes  = parseInt(document.getElementById('concMes').value);
+  var anio = parseInt(document.getElementById('concAnio').value);
+  var text = document.getElementById('concPaste').value;
+  var prev = document.getElementById('concPreview');
+
+  if (!ctaBanId) { alert('Selecciona cuenta bancaria'); return; }
+  var movs = parsearEstadoCuenta(text);
+  if (!movs.length) { alert('Sin movimientos válidos. Verifica el formato.'); return; }
+
+  prev.innerHTML = '<p style="color:var(--muted);font-size:12px;margin-top:8px">Importando ' + movs.length + ' movimientos...</p>';
+
+  // Obtener info de la cuenta bancaria (cuenta_id contable)
+  var ctaBan = concCtaBancos.find(function(b){ return b.id === ctaBanId; });
+  var cuentaContableId = ctaBan ? ctaBan.cuenta_id : null;
+
+  // Cargar pólizas del periodo que afectan la cuenta contable
+  var polizasLibro = [];
+  if (cuentaContableId) {
+    var mesStr = String(mes).padStart(2,'0');
+    var fechaIni = anio + '-' + mesStr + '-01';
+    var fechaFin = anio + '-' + mesStr + '-' + new Date(anio, mes, 0).getDate();
+    var pdRes = await sb.from('cont_polizas_detalles')
+      .select('id,poliza_id,debe,haber,concepto_detalle,cont_polizas!inner(id,fecha_poliza,numero_poliza,concepto)')
+      .eq('cuenta_id', cuentaContableId)
+      .gte('cont_polizas.fecha_poliza', fechaIni)
+      .lte('cont_polizas.fecha_poliza', fechaFin);
+    polizasLibro = (pdRes.data || []).map(function(pd) {
+      return {
+        poliza_id: pd.poliza_id,
+        fecha: pd.cont_polizas.fecha_poliza,
+        numero: pd.cont_polizas.numero_poliza,
+        concepto: pd.cont_polizas.concepto,
+        debe: parseFloat(pd.debe||0),
+        haber: parseFloat(pd.haber||0),
+        matched: false
+      };
+    });
+  }
+
+  // Auto-match: banco deposito ↔ libro debe; banco retiro ↔ libro haber
+  var movsConMatch = movs.map(function(bm) {
+    var match = null;
+    var fechaBanco = new Date(bm.fecha);
+    for (var i = 0; i < polizasLibro.length; i++) {
+      var lb = polizasLibro[i];
+      if (lb.matched) continue;
+      var fechaLibro = new Date(lb.fecha);
+      var diasDiff = Math.abs((fechaBanco - fechaLibro) / (1000*60*60*24));
+      var montoMatch = bm.deposito > 0
+        ? Math.abs(lb.debe - bm.deposito) < 0.05
+        : Math.abs(lb.haber - bm.retiro) < 0.05;
+      if (montoMatch && diasDiff <= 5) {
+        match = lb;
+        lb.matched = true;
+        break;
+      }
+    }
+    return Object.assign({}, bm, { poliza_id: match ? match.poliza_id : null, conciliado: !!match, status_conc: match ? 'conciliado' : 'pendiente' });
+  });
+
+  // Upsert a cont_movimientos_bancarios
+  var records = movsConMatch.map(function(m) {
+    return {
+      cuenta_bancaria_id: ctaBanId,
+      fecha:        m.fecha,
+      referencia:   m.referencia || m.concepto.substring(0,80),
+      descripcion:  m.concepto,
+      deposito:     m.deposito,
+      retiro:       m.retiro,
+      poliza_id:    m.poliza_id,
+      conciliado:   m.conciliado,
+      status_conc:  m.status_conc,
+      usuario_creo: currentUsername || 'SIF'
+    };
+  });
+
+  var r = await sb.from('cont_movimientos_bancarios')
+    .upsert(records, { onConflict: 'cuenta_bancaria_id,fecha,referencia,deposito,retiro', ignoreDuplicates: false });
+
+  var conciliados = movsConMatch.filter(function(m){ return m.conciliado; }).length;
+  var pendientes  = movsConMatch.length - conciliados;
+  var color = pendientes === 0 ? 'rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.3);color:#6ee7b7' : 'rgba(255,166,0,.1);border:1px solid rgba(255,166,0,.3);color:#fcd34d';
+  prev.innerHTML = '<div style="margin-top:10px;padding:10px 14px;border-radius:8px;font-size:12px;background:' + color + '">' +
+    '&#10003; Importados: ' + records.length + ' &nbsp;|&nbsp; Conciliados: ' + conciliados + ' &nbsp;|&nbsp; Pendientes: ' + pendientes +
+    (r.error ? '<br>Aviso: ' + r.error.message : '') + '</div>';
+
+  // Sincronizar el selector del reporte
+  document.getElementById('concRptCtaSel').value = ctaBanId;
+  document.getElementById('concRptMes').value = mes;
+  document.getElementById('concRptAnio').value = anio;
+};
+
+window.generarReporteConciliacion = async function generarReporteConciliacion() {
+  var ctaBanId = parseInt(document.getElementById('concRptCtaSel').value);
+  var mes  = parseInt(document.getElementById('concRptMes').value);
+  var anio = parseInt(document.getElementById('concRptAnio').value);
+  var cont = document.getElementById('concReporte');
+
+  if (!ctaBanId) { alert('Selecciona cuenta bancaria'); return; }
+  document.getElementById('btnImprimirConc').style.display = 'none';
+  cont.innerHTML = '<p style="color:var(--muted);font-size:13px">Generando conciliación...</p>';
+
+  var mesStr = String(mes).padStart(2,'0');
+  var fechaIni = anio + '-' + mesStr + '-01';
+  var fechaFin = anio + '-' + mesStr + '-' + new Date(anio, mes, 0).getDate();
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  // Movimientos bancarios del mes
+  var banRes = await sb.from('cont_movimientos_bancarios')
+    .select('*')
+    .eq('cuenta_bancaria_id', ctaBanId)
+    .gte('fecha', fechaIni).lte('fecha', fechaFin)
+    .order('fecha');
+
+  var ctaBan = concCtaBancos.find(function(b){ return b.id === ctaBanId; });
+  if (!ctaBan) {
+    var allBan = await sb.from('cont_cuentas_bancarias').select('id,banco,cuenta_numero,cuenta_id,empresa_id').eq('id', ctaBanId).single();
+    ctaBan = allBan.data;
+  }
+
+  // Saldo libro (desde fn_saldos_cuentas para la cuenta contable)
+  var saldoLibro = 0;
+  if (ctaBan && ctaBan.cuenta_id) {
+    var saldoRes = await sb.rpc('fn_saldos_cuentas', {
+      p_empresa_id: ctaBan.empresa_id,
+      p_fecha_ini:  '1900-01-01',
+      p_fecha_fin:  fechaFin
+    });
+    var ctaData = (saldoRes.data || []).find(function(c){ return c.cuenta_id == ctaBan.cuenta_id; });
+    if (ctaData) saldoLibro = parseFloat(ctaData.debe||0) - parseFloat(ctaData.haber||0);
+  }
+
+  var movBanco = banRes.data || [];
+  var mxn = function(n){ var v = parseFloat(n||0); return (v<0?'(':'')+' $'+Math.abs(v).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+(v<0?')':''); };
+
+  var conciliados   = movBanco.filter(function(m){ return m.conciliado; });
+  var pendBanco     = movBanco.filter(function(m){ return !m.conciliado; });  // banco sin match en libros
+  var saldoBanco    = movBanco.reduce(function(s,m){ return s + parseFloat(m.deposito||0) - parseFloat(m.retiro||0); }, 0);
+
+  // Partidas: banco sin libros = depósitos/retiros en tránsito (banco los vio, libros no)
+  var depositosBanco  = pendBanco.reduce(function(s,m){ return s + parseFloat(m.deposito||0); }, 0);
+  var retirosBanco    = pendBanco.reduce(function(s,m){ return s + parseFloat(m.retiro||0); }, 0);
+
+  // Diferencia
+  var diferencia = saldoBanco - saldoLibro;
+
+  var html = '<div style="font-weight:800;text-align:center;padding:10px 0;border-bottom:2px solid var(--border);margin-bottom:14px;font-size:13px">CONCILIACIÓN BANCARIA &nbsp;|&nbsp; ' + (ctaBan ? ctaBan.banco + (ctaBan.cuenta_numero ? ' ' + ctaBan.cuenta_numero : '') : '') + '<br><span style="font-weight:400;font-size:11px;color:var(--muted)">' + MESES[mes-1] + ' ' + anio + '</span></div>';
+
+  // Resumen
+  var diffColor = Math.abs(diferencia) < 0.05 ? 'rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.3)' : 'rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3)';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">';
+  html += kpiConc('Saldo banco', mxn(saldoBanco), 'var(--text)');
+  html += kpiConc('Saldo libros', mxn(saldoLibro), 'var(--text)');
+  html += '<div style="padding:12px;border-radius:8px;text-align:center;background:' + diffColor + '"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">Diferencia</div><div style="font-size:16px;font-weight:800;margin-top:4px;color:' + (Math.abs(diferencia)<0.05?'#6ee7b7':'#fca5a5') + '">' + mxn(diferencia) + '</div><div style="font-size:9px;margin-top:2px">' + (Math.abs(diferencia)<0.05?'&#10003; Conciliado':'&#9888; Revisar') + '</div></div>';
+  html += '</div>';
+
+  // KPIs conciliación
+  html += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">';
+  html += kpiConc('Movs banco', movBanco.length + ' registros', 'var(--text)');
+  html += kpiConc('Conciliados', conciliados.length + ' (' + (movBanco.length?Math.round(conciliados.length/movBanco.length*100):0) + '%)', '#6ee7b7');
+  html += kpiConc('Pendientes', pendBanco.length + '', pendBanco.length ? '#fcd34d' : '#6ee7b7');
+  html += '</div>';
+
+  // Tabla movimientos
+  function tablaMovs(movs, titulo, colorFila) {
+    if (!movs.length) return '';
+    var t = '<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 0;border-bottom:1px solid var(--border);margin-bottom:6px">' + titulo + '</div>';
+    t += '<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:var(--bg3)"><th style="padding:5px 8px;text-align:left">Fecha</th><th style="padding:5px 8px;text-align:left">Descripci&oacute;n</th><th style="padding:5px 8px;text-align:right">Dep.</th><th style="padding:5px 8px;text-align:right">Ret.</th></tr></thead><tbody>';
+    movs.forEach(function(m) {
+      t += '<tr style="border-bottom:1px solid var(--border)"><td style="padding:4px 8px">' + m.fecha + '</td><td style="padding:4px 8px;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (m.descripcion||m.referencia||'') + '</td>';
+      t += '<td style="padding:4px 8px;text-align:right;color:#6ee7b7">' + (parseFloat(m.deposito||0)>0.01?mxn(m.deposito):'') + '</td>';
+      t += '<td style="padding:4px 8px;text-align:right;color:#fca5a5">' + (parseFloat(m.retiro||0)>0.01?mxn(m.retiro):'') + '</td></tr>';
+    });
+    t += '</tbody></table></div>';
+    return t;
+  }
+
+  html += tablaMovs(conciliados, '&#10003; Conciliados (' + conciliados.length + ')', '#6ee7b7');
+  html += tablaMovs(pendBanco, '&#9888; Pendientes de conciliar (' + pendBanco.length + ')', '#fcd34d');
+
+  cont.innerHTML = html;
+  document.getElementById('btnImprimirConc').style.display = '';
+};
+
+function kpiConc(label, val, color) {
+  return '<div style="padding:12px;border-radius:8px;background:var(--bg3);text-align:center"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">' + label + '</div><div style="font-size:14px;font-weight:700;margin-top:4px;color:' + color + '">' + val + '</div></div>';
+}
+
+function imprimirConciliacion() {
+  var cont = document.getElementById('concReporte').innerHTML;
+  var w = window.open('', '_blank', 'width=900,height=700');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Conciliación Bancaria</title><style>body{font-family:-apple-system,"Segoe UI",sans-serif;font-size:12px;color:#111;background:#fff;padding:20px 40px}@media print{body{padding:0}}</style></head><body>' + cont + '</body></html>');
+  w.document.close(); w.print();
+}
 
 // ==================== DASHBOARD EJECUTIVO GRUPO + CONSOLIDADO ====================
 
