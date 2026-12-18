@@ -341,11 +341,54 @@
 
   <div class="app-body">
   <nav class="sidebar">
-    <div class="sidebar-label">M&oacute;dulo Contabilidad</div>
+
+    <!-- ── Empresa activa ── -->
+    <div id="empresaBanner" style="
+      margin:14px 12px 6px;
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;
+      padding:12px 14px;
+      cursor:pointer;
+      transition:background .15s;
+      position:relative;
+      overflow:hidden;
+    " onclick="document.querySelector('[data-tab=empresas]').click()" title="Cambiar empresa">
+      <!-- shimmer line top -->
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)"></div>
+      <!-- avatar -->
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="empAvatar" style="
+          width:38px;height:38px;border-radius:10px;
+          background:linear-gradient(135deg,#1d4ed8,#3b82f6);
+          display:flex;align-items:center;justify-content:center;
+          font-size:16px;font-weight:800;color:#fff;
+          flex-shrink:0;letter-spacing:-.5px;
+          box-shadow:0 2px 8px rgba(0,0,0,.35);
+        ">?</div>
+        <div style="min-width:0;flex:1">
+          <div id="empBannerNombre" style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sin empresa</div>
+          <div id="empBannerRfc" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;font-family:monospace">— Selecciona una empresa</div>
+        </div>
+        <div style="color:rgba(255,255,255,.3);font-size:12px;flex-shrink:0">&#8250;</div>
+      </div>
+      <!-- badge regimen -->
+      <div id="empBannerRegimen" style="margin-top:8px;display:none">
+        <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px"></span>
+      </div>
+    </div>
+
+    <div class="sidebar-label" style="margin-top:8px">Navegaci&oacute;n</div>
     <div class="tab" data-tab="empresas"><span class="tab-icon">&#127970;</span> Empresas</div>
     <div class="tab active" data-tab="xml"><span class="tab-icon">&#128194;</span> XML / CFDIs</div>
     <div class="tab" data-tab="polizas"><span class="tab-icon">&#128221;</span> P&oacute;lizas</div>
     <div class="tab" data-tab="periodos"><span class="tab-icon">&#128197;</span> Periodos</div>
+
+    <!-- ── Pie del sidebar ── -->
+    <div style="margin-top:auto;padding:16px 14px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:20px">
+      <div style="font-size:9px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.06em;text-align:center">SIF &middot; General Ledger</div>
+    </div>
+
   </nav>
 
   <main>
@@ -520,7 +563,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.17.3';
+const APP_VERSION = '2026.12.17.4';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1557,14 +1600,18 @@ async function xmlLoadEmpresas() {
   if (saved) { sel.value = saved; }
 }
 
-window.xmlOnEmpresaChange = function xmlOnEmpresaChange(val) {
+window.xmlOnEmpresaChange = async function xmlOnEmpresaChange(val) {
   var sel = document.getElementById('xmlEmpresaSel');
   if (!val) {
     xmlState.empresaId = null; xmlState.empresaNombre = null;
+    setEmpresaActiva(null);
   } else {
     xmlState.empresaId = parseInt(val, 10);
     var opt = sel.options[sel.selectedIndex];
     xmlState.empresaNombre = opt ? (opt.dataset.codigo || opt.textContent.trim()) : null;
+    // Cargar datos completos para el banner
+    var r = await sb.from('cont_empresas').select('id,codigo,nombre_corto,rfc,regimen_fiscal,giro').eq('id', xmlState.empresaId).single();
+    if (!r.error) { setEmpresaActiva(r.data); syncEmpresaSelects(val); }
   }
   xmlLoadLotes();
 };
@@ -1912,6 +1959,53 @@ window.contabilizarLoteCompleto = async function contabilizarLoteCompleto(loteId
 
 // ==================== Periodos (Sprint 1 · Paso 1) ====================
 
+// ==================== Empresa Activa Global ====================
+
+var empresaActiva = null; // {id, codigo, nombre_corto, nombre_fiscal, rfc, regimen_fiscal, giro}
+
+var REGIMEN_LABELS = {
+  '601':'Gen. Ley PM','603':'No Lucrativos','606':'Arrendamiento',
+  '612':'Act. Empresariales','621':'Inc. Fiscal','626':'RESICO'
+};
+
+function setEmpresaActiva(emp) {
+  empresaActiva = emp;
+  var nombre  = document.getElementById('empBannerNombre');
+  var rfc     = document.getElementById('empBannerRfc');
+  var avatar  = document.getElementById('empAvatar');
+  var regDiv  = document.getElementById('empBannerRegimen');
+  if (!emp) {
+    if (nombre)  nombre.textContent  = 'Sin empresa';
+    if (rfc)     rfc.textContent     = '— Selecciona una empresa';
+    if (avatar)  { avatar.textContent = '?'; avatar.style.background = 'linear-gradient(135deg,#374151,#4b5563)'; }
+    if (regDiv)  regDiv.style.display = 'none';
+    return;
+  }
+  var initiales = (emp.nombre_corto || emp.codigo || '?').substring(0,2).toUpperCase();
+  var colores = ['linear-gradient(135deg,#1d4ed8,#3b82f6)','linear-gradient(135deg,#065f46,#10b981)',
+                 'linear-gradient(135deg,#7c3aed,#a78bfa)','linear-gradient(135deg,#b45309,#f59e0b)',
+                 'linear-gradient(135deg,#be123c,#f43f5e)','linear-gradient(135deg,#0e7490,#06b6d4)'];
+  var colorIdx = (emp.id || 0) % colores.length;
+  if (nombre)  nombre.textContent  = emp.nombre_corto || emp.codigo || '—';
+  if (rfc)     rfc.textContent     = emp.rfc || '—';
+  if (avatar)  { avatar.textContent = initiales; avatar.style.background = colores[colorIdx]; }
+  if (regDiv) {
+    var reg = REGIMEN_LABELS[emp.regimen_fiscal] || emp.giro || emp.regimen_fiscal || '';
+    if (reg) {
+      regDiv.style.display = 'block';
+      regDiv.querySelector('span').textContent = reg;
+    } else { regDiv.style.display = 'none'; }
+  }
+}
+
+// Sincroniza todos los selectores de empresa con la empresa activa
+function syncEmpresaSelects(empId) {
+  ['xmlEmpresaSel','polizaFiltroEmpresa','periodoEmpresaSel'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && empId) el.value = empId;
+  });
+}
+
 // ==================== Alta de Empresas ====================
 
 async function cargarListaEmpresas() {
@@ -2049,6 +2143,8 @@ window.guardarEmpresa = async function(e) {
   xmlLoadEmpresas();
   cargarEmpresasEnSelectores();
   cargarEmpresasEnPeriodos();
+  // Si es empresa nueva, activarla en el banner
+  if (!id) setEmpresaActiva(res.data);
 };
 
 async function cargarEmpresasEnPeriodos() {
