@@ -608,6 +608,22 @@
             </button>
           </div>
         </div>
+        <!-- DIOT -->
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px">DIOT &mdash; Declaraci&oacute;n Informativa de Operaciones con Terceros</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Formato A-29 &middot; 25 campos &middot; Carga directa en Portal SAT</div>
+          <div style="border:1px solid var(--border);border-radius:12px;padding:20px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:28px;margin-bottom:4px">&#128196;</div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:2px">IVA por proveedor</div>
+              <div style="font-size:11px;color:var(--muted)">Facturas recibidas (tipo E) agrupadas por RFC emisor</div>
+            </div>
+            <button onclick="exportarDiot()" style="padding:10px 24px;border:none;border-radius:8px;background:#7c3aed;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap">
+              Descargar DIOT .txt
+            </button>
+          </div>
+        </div>
+
         <div id="satLog" style="display:none;margin-top:14px;padding:10px 14px;border-radius:8px;font-size:12px"></div>
       </div>
     </div>
@@ -628,7 +644,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.17.6';
+const APP_VERSION = '2026.12.18.1';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -2204,6 +2220,119 @@ window.exportarBalanza = async function exportarBalanza() {
   descargarXml(xml, archivo);
   satLog('Balanza generada: ' + archivo + ' (' + cuentasConMovs.length + ' cuentas con movimiento)', 'ok');
 };
+
+window.exportarDiot = async function exportarDiot() {
+  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var mes   = parseInt(document.getElementById('satMes').value);
+  var anio  = parseInt(document.getElementById('satAnio').value);
+  if (!empId) { satLog('Selecciona una empresa primero.', 'err'); return; }
+
+  var empRes = await sb.from('cont_empresas').select('rfc,nombre_corto').eq('id', empId).single();
+  if (empRes.error) { satLog('Error empresa: ' + empRes.error.message, 'err'); return; }
+  var mesStr = String(mes).padStart(2, '0');
+
+  // Cargar facturas RECIBIDAS del periodo (tipo E = Egreso, empresa como receptor)
+  var movsRes = await sb.from('cont_xml_cfdis')
+    .select('rfc_emisor,nombre_emisor,subtotal,iva_16,iva_8,iva_exento,tipo_cfdi,status')
+    .eq('empresa_id', empId)
+    .eq('tipo_cfdi', 'E') // solo facturas recibidas
+    .not('status', 'eq', 'cancelado');
+
+  // Filtrar por mes/anio usando fecha_emision
+  var movsAll = await sb.from('cont_xml_cfdis')
+    .select('rfc_emisor,nombre_emisor,subtotal,iva_16,iva_8,iva_exento,fecha_emision')
+    .eq('empresa_id', empId)
+    .eq('tipo_cfdi', 'E')
+    .not('status', 'eq', 'cancelado')
+    .gte('fecha_emision', anio + '-' + mesStr + '-01')
+    .lte('fecha_emision', anio + '-' + mesStr + '-31');
+
+  if (movsAll.error) { satLog('Error al cargar CFDIs: ' + movsAll.error.message, 'err'); return; }
+
+  var cfdis = movsAll.data || [];
+  if (!cfdis.length) {
+    satLog('Sin facturas recibidas en ' + mesStr + '/' + anio, 'err'); return;
+  }
+
+  // Agrupar por RFC emisor
+  var provMap = {};
+  cfdis.forEach(function(c) {
+    var rfc = (c.rfc_emisor || '').trim().toUpperCase();
+    if (!rfc) return;
+    // Omitir CFDI global (XAXX) y extranjero (XEXX) en este calculo basico
+    // Se incluyen pero se marcan como XAXX/XEXX para manejo correcto
+    if (!provMap[rfc]) {
+      provMap[rfc] = {
+        rfc: rfc,
+        nombre: (c.nombre_emisor || rfc).toUpperCase().substring(0, 100),
+        subtotal: 0, iva16: 0, iva8: 0, ivaExento: 0
+      };
+    }
+    provMap[rfc].subtotal    += parseFloat(c.subtotal   || 0);
+    provMap[rfc].iva16       += parseFloat(c.iva_16     || 0);
+    provMap[rfc].iva8        += parseFloat(c.iva_8      || 0);
+    provMap[rfc].ivaExento   += parseFloat(c.iva_exento || 0);
+  });
+
+  // Generar lineas DIOT (formato A-29, 25 campos, separados por |)
+  var lineas = [];
+  Object.values(provMap).forEach(function(p) {
+    // Tipo de tercero: 12 chars = PM (04), 13 chars = PF (05)
+    var tipoTercero = p.rfc.length >= 13 ? '05' : '04';
+    var esExtranjero = (p.rfc.startsWith('XEXX')) ? '1' : '0';
+    // Bases de IVA
+    var base16   = p.iva16 > 0 ? +(p.iva16 / 0.16).toFixed(2) : 0;
+    var base8    = p.iva8  > 0 ? +(p.iva8  / 0.08).toFixed(2) : 0;
+    var baseExento = +p.ivaExento.toFixed(2);
+    var base0    = +(p.subtotal - base16 - base8 - baseExento).toFixed(2);
+    if (base0 < 0) base0 = 0;
+    var montoTotal = +(base16 + base8 + base0 + baseExento).toFixed(2);
+    var ivaRetenido = 0; // sin retenciones por defecto
+
+    var campos = [
+      tipoTercero,          // 1  Tipo de tercero
+      esExtranjero,         // 2  Extranjero
+      p.rfc,                // 3  RFC
+      '',                   // 4  ID fiscal (extranjeros)
+      limpiarDiot(p.nombre),// 5  Nombre/razon social
+      '',                   // 6  Pais residencia
+      '',                   // 7  Nacionalidad
+      '03',                 // 8  Tipo operacion (03=proveedor nacional)
+      fmt(montoTotal),      // 9  Monto actos/actividades
+      fmt(base16),          // 10 Valor actos tasa 16%
+      '0',                  // 11 Valor actos tasa 15% (retirada)
+      '0',                  // 12 Importacion bienes tasa 16%
+      '0',                  // 13 Importacion bienes tasa 15%
+      fmt(base8),           // 14 Valor actos tasa 8% (frontera)
+      '0',                  // 15 Valor actos tasa 7%
+      '0',                  // 16 Importacion tasa 8%
+      '0',                  // 17 Importacion tasa 7%
+      fmt(base0),           // 18 Valor actos tasa 0%
+      fmt(baseExento),      // 19 Valor actos exentos
+      '0',                  // 20 IVA no acreditable simplificado
+      fmt(ivaRetenido),     // 21 IVA retenido al tercero
+      '0',                  // 22 IVA devuelto al tercero
+      '0',                  // 23 Devoluciones/descuentos/bonificaciones
+      '0',                  // 24 IVA pag. en devol/dtos/bonif
+      '0'                   // 25 No. de operacion (no requerido)
+    ];
+    lineas.push(campos.join('|'));
+  });
+
+  if (!lineas.length) { satLog('Sin proveedores en el periodo.', 'err'); return; }
+
+  var contenido = lineas.join('\r\n') + '\r\n'; // DIOT usa CRLF
+  var archivo = empRes.data.rfc + mesStr + anio + '.txt';
+  descargarXml(contenido, archivo); // reutilizamos el descargador
+  satLog('DIOT generada: ' + archivo + ' (' + lineas.length + ' proveedores)', 'ok');
+};
+
+function fmt(n) { return parseFloat(n || 0).toFixed(2); }
+
+function limpiarDiot(s) {
+  // SAT no acepta caracteres especiales en la DIOT: solo alfanumerico y espacios
+  return String(s || '').replace(/[^A-Za-z0-9 \u00C0-\u024F]/g, ' ').trim().substring(0, 100);
+}
 
 // ==================== Empresa Activa Global ====================
 
