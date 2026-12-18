@@ -387,6 +387,7 @@
     <div class="tab" data-tab="sat"><span class="tab-icon">&#128228;</span> Contabilidad-e</div>
     <div class="tab" data-tab="auxiliar"><span class="tab-icon">&#128202;</span> Auxiliar</div>
     <div class="tab" data-tab="reportes"><span class="tab-icon">&#128196;</span> Reportes</div>
+    <div class="tab" data-tab="presupuesto"><span class="tab-icon">&#128181;</span> Presupuesto</div>
     <div class="tab" data-tab="cierre"><span class="tab-icon">&#128274;</span> Cierre</div>
 
     <!-- ── Pie del sidebar ── -->
@@ -717,14 +718,50 @@
             <span style="font-size:11px;color:var(--muted);padding-bottom:4px">Los c&oacute;digos listados se tratan como Caja/Bancos. Separa con comas.<br>Ejemplo: <code style="color:var(--accent)">111</code> = Caja &nbsp;|&nbsp; <code style="color:var(--accent)">112</code> = Bancos</span>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px">
           <button onclick="generarReporte('bg')"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Balance General</button>
           <button onclick="generarReporte('er')"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Estado de Resultados</button>
           <button onclick="generarReporte('ambos')" style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Ambos</button>
           <button onclick="generarEFE()"            style="padding:9px;border:none;border-radius:8px;background:#0369a1;color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Flujo Efectivo</button>
+          <button onclick="generarVarianzas()"      style="padding:9px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Varianzas</button>
         </div>
         <!-- Output -->
         <div id="rptOutput"></div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: PRESUPUESTO ══ -->
+    <div class="view" data-view="presupuesto">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <div style="font-size:14px;font-weight:700">&#128181; Presupuesto Anual</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Captura mensual por cuenta &middot; Ingresos / Costos / Gastos</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button onclick="cargarPresupuestoGrid()" style="padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">&#128260; Cargar</button>
+            <button onclick="guardarPresupuesto()" style="padding:7px 14px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;cursor:pointer">&#128190; Guardar</button>
+          </div>
+        </div>
+        <!-- Controles -->
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-bottom:14px;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border);align-items:end">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
+            <select id="pptoEmpresaSel" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="">Selecciona...</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
+            <input type="number" id="pptoAnio" min="2024" max="2035" value="2027" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div>
+            <span style="font-size:11px;color:var(--muted)">Tip: doble clic en celda<br>para copiar a toda la fila &#8594;</span>
+          </div>
+        </div>
+        <!-- Grid de captura -->
+        <div id="pptoGrid" style="overflow-x:auto"></div>
+        <div id="pptoLog" style="display:none;margin-top:10px;padding:8px 14px;border-radius:6px;font-size:12px"></div>
       </div>
     </div>
 
@@ -854,7 +891,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.6';
+const APP_VERSION = '2026.12.18.7';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -988,7 +1025,8 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
     if (target === 'empresas') { cargarListaEmpresas(); }
     if (target === 'sat')      { cargarEmpresasEnSat(); }
-    if (target === 'reportes')  { cargarEmpresasEnReportes(); }
+    if (target === 'reportes')    { cargarEmpresasEnReportes(); }
+    if (target === 'presupuesto') { cargarEmpresasEnPresupuesto(); }
     if (target === 'auxiliar') { cargarEmpresasEnAuxiliar(); }
     if (target === 'cierre')   { cargarEmpresasEnCierre(); }
   });
@@ -3181,6 +3219,307 @@ function imprimirReporte() {
   w.document.close();
   w.print();
 }
+
+// ==================== PRESUPUESTO Y VARIANZAS ====================
+
+async function cargarEmpresasEnPresupuesto() {
+  var sel = document.getElementById('pptoEmpresaSel');
+  if (!sel || sel.options.length > 1) return;
+  var res = await sb.from('cont_empresas').select('id,nombre_corto').order('nombre_corto');
+  if (res.error || !res.data) return;
+  var html = '<option value="">Selecciona...</option>';
+  res.data.forEach(function(e){ html += '<option value="' + e.id + '">' + e.nombre_corto + '</option>'; });
+  sel.innerHTML = html;
+  if (empresaActiva) sel.value = empresaActiva.id;
+}
+
+window.cargarPresupuestoGrid = async function cargarPresupuestoGrid() {
+  var empId = parseInt(document.getElementById('pptoEmpresaSel').value);
+  var anio  = parseInt(document.getElementById('pptoAnio').value);
+  var grid  = document.getElementById('pptoGrid');
+  if (!empId || !anio) { alert('Selecciona empresa y año'); return; }
+
+  grid.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:8px">Cargando cuentas...</p>';
+
+  // Cuentas ER
+  var ctaRes = await sb.from('cont_catalogo_cuentas')
+    .select('id,codigo,nombre,naturaleza')
+    .eq('empresa_id', empId).eq('activa', true).eq('acepta_movimientos', true)
+    .or('codigo.like.4%,codigo.like.5%,codigo.like.6%')
+    .order('codigo');
+  if (ctaRes.error || !ctaRes.data || !ctaRes.data.length) {
+    grid.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:8px">Sin cuentas de resultados en el catálogo.</p>'; return;
+  }
+  var cuentas = ctaRes.data;
+
+  // Presupuesto existente
+  var pptoRes = await sb.from('cont_presupuesto')
+    .select('cuenta_id,mes,monto')
+    .eq('empresa_id', empId).eq('anio', anio);
+  var pptoMap = {};
+  (pptoRes.data || []).forEach(function(p){ pptoMap[p.cuenta_id + '_' + p.mes] = p.monto; });
+
+  var MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var secciones = { '4': 'INGRESOS', '5': 'COSTOS', '6': 'GASTOS' };
+
+  var html = '<table style="border-collapse:collapse;font-size:11px;white-space:nowrap;width:100%">';
+  // Header
+  html += '<thead><tr style="background:var(--bg3)">';
+  html += '<th style="padding:7px 10px;text-align:left;position:sticky;left:0;background:var(--bg3);z-index:2;min-width:220px;border-bottom:1px solid var(--border)">Cuenta</th>';
+  MESES.forEach(function(m){ html += '<th style="padding:7px 6px;text-align:center;min-width:70px;border-bottom:1px solid var(--border);color:var(--muted)">' + m + '</th>'; });
+  html += '<th style="padding:7px 8px;text-align:right;min-width:90px;border-bottom:1px solid var(--border);color:var(--muted)">TOTAL</th>';
+  html += '</tr></thead><tbody>';
+
+  var currentSec = '';
+  var secTotals = {}; // sec → array 12 months
+  var grandTotal = new Array(12).fill(0);
+
+  cuentas.forEach(function(c) {
+    var sec = c.codigo[0];
+    if (sec !== currentSec) {
+      currentSec = sec;
+      secTotals[sec] = new Array(12).fill(0);
+      html += '<tr style="background:rgba(99,102,241,.08)"><td colspan="14" style="padding:6px 10px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);position:sticky;left:0">' + (secciones[sec] || sec + 'xxx') + '</td></tr>';
+    }
+    html += '<tr class="ppto-row" style="border-bottom:1px solid var(--border)">';
+    html += '<td style="padding:5px 10px;position:sticky;left:0;background:var(--bg2);z-index:1;max-width:220px;overflow:hidden;text-overflow:ellipsis" title="' + c.codigo + ' ' + c.nombre + '"><span style="font-family:monospace;color:var(--accent);font-size:10px">' + c.codigo + '</span> ' + c.nombre.substring(0,28) + '</td>';
+    var rowMontosStr = '';
+    for (var m = 1; m <= 12; m++) {
+      var val = parseFloat(pptoMap[c.id + '_' + m] || 0);
+      secTotals[sec][m-1] = (secTotals[sec][m-1] || 0) + val;
+      grandTotal[m-1] += val;
+      rowMontosStr += val + ',';
+      html += '<td style="padding:3px 4px"><input type="number" class="ppto-input" data-cuenta="' + c.id + '" data-mes="' + m + '" data-sec="' + sec + '" value="' + val.toFixed(2) + '" min="0" step="0.01" style="width:66px;padding:4px 5px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:11px;text-align:right" oninput="pptoUpdateTotals(this)" ondblclick="pptoFillRow(this)"></td>';
+    }
+    html += '<td class="ppto-row-total" style="padding:5px 8px;text-align:right;font-weight:700;font-size:11px;color:var(--accent)" data-cuenta="' + c.id + '">$0</td>';
+    html += '</tr>';
+  });
+
+  // Totals rows per section
+  Object.entries(secTotals).forEach(function(e) {
+    var sec=e[0], tots=e[1];
+    var total = tots.reduce(function(s,v){ return s+v; }, 0);
+    html += '<tr style="background:var(--bg3);font-weight:700"><td style="padding:5px 10px;position:sticky;left:0;background:var(--bg3);font-size:11px">Total ' + (secciones[sec]||sec) + '</td>';
+    tots.forEach(function(v){ html += '<td style="padding:5px 6px;text-align:right;font-size:11px">' + (v>0?'$'+v.toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0}):'') + '</td>'; });
+    html += '<td style="padding:5px 8px;text-align:right;font-size:11px;color:var(--accent)">$' + total.toLocaleString('es-MX',{minimumFractionDigits:0}) + '</td></tr>';
+  });
+
+  html += '</tbody></table>';
+  grid.innerHTML = html;
+
+  // Initial totals per row
+  document.querySelectorAll('.ppto-row-total').forEach(function(td) {
+    var id = td.dataset.cuenta;
+    var total = 0;
+    document.querySelectorAll('.ppto-input[data-cuenta="' + id + '"]').forEach(function(inp){ total += parseFloat(inp.value||0); });
+    td.textContent = '$' + total.toLocaleString('es-MX',{minimumFractionDigits:0});
+  });
+};
+
+function pptoUpdateTotals(inp) {
+  var id = inp.dataset.cuenta;
+  var total = 0;
+  document.querySelectorAll('.ppto-input[data-cuenta="' + id + '"]').forEach(function(i){ total += parseFloat(i.value||0); });
+  var td = document.querySelector('.ppto-row-total[data-cuenta="' + id + '"]');
+  if (td) td.textContent = '$' + total.toLocaleString('es-MX',{minimumFractionDigits:0});
+}
+
+function pptoFillRow(inp) {
+  // Double-click: copy this month's value to all 12 months of this row
+  var id  = inp.dataset.cuenta;
+  var val = inp.value;
+  if (!confirm('¿Copiar $' + val + ' a todos los meses de esta cuenta?')) return;
+  document.querySelectorAll('.ppto-input[data-cuenta="' + id + '"]').forEach(function(i){ i.value = val; });
+  pptoUpdateTotals(inp);
+}
+
+window.guardarPresupuesto = async function guardarPresupuesto() {
+  var empId = parseInt(document.getElementById('pptoEmpresaSel').value);
+  var anio  = parseInt(document.getElementById('pptoAnio').value);
+  var log   = document.getElementById('pptoLog');
+  if (!empId || !anio) { alert('Selecciona empresa y año'); return; }
+
+  var inputs = document.querySelectorAll('.ppto-input');
+  if (!inputs.length) { alert('Carga primero el grid'); return; }
+
+  var upserts = [];
+  var usuario = currentUsername || 'SIF';
+  inputs.forEach(function(inp) {
+    var monto = parseFloat(inp.value || 0);
+    if (monto !== 0 || true) { // save even zeros (overwrite)
+      upserts.push({
+        empresa_id:   empId,
+        anio:         anio,
+        mes:          parseInt(inp.dataset.mes),
+        cuenta_id:    parseInt(inp.dataset.cuenta),
+        monto:        monto,
+        usuario_creo: usuario
+      });
+    }
+  });
+
+  log.style.display = 'block';
+  log.style.background = 'rgba(255,255,255,.04)';
+  log.style.border = '1px solid var(--border)';
+  log.style.color = 'var(--muted)';
+  log.textContent = 'Guardando ' + upserts.length + ' registros...';
+
+  // Batch in chunks of 500
+  var chunkSize = 500, errors = 0;
+  for (var i = 0; i < upserts.length; i += chunkSize) {
+    var chunk = upserts.slice(i, i + chunkSize);
+    var r = await sb.from('cont_presupuesto').upsert(chunk, { onConflict: 'empresa_id,anio,mes,cuenta_id' });
+    if (r.error) { errors++; console.error(r.error); }
+  }
+
+  if (errors) {
+    log.style.background = 'rgba(220,38,38,.1)'; log.style.border = '1px solid rgba(220,38,38,.3)'; log.style.color = '#fca5a5';
+    log.textContent = 'Error al guardar ' + errors + ' lote(s). Verifica consola.';
+  } else {
+    log.style.background = 'rgba(5,150,105,.08)'; log.style.border = '1px solid rgba(5,150,105,.3)'; log.style.color = '#6ee7b7';
+    log.textContent = '✓ Presupuesto guardado — ' + upserts.length + ' registros (' + Math.ceil(upserts.length/chunkSize) + ' lote(s))';
+  }
+};
+
+window.generarVarianzas = async function generarVarianzas() {
+  var empId = parseInt(document.getElementById('rptEmpresaSel').value);
+  var mes   = parseInt(document.getElementById('rptMes').value);
+  var anio  = parseInt(document.getElementById('rptAnio').value);
+  var acum  = document.getElementById('rptErAcum').value === '1';
+  var out   = document.getElementById('rptOutput');
+
+  if (!empId) { alert('Selecciona empresa en el panel de Reportes'); return; }
+
+  out.innerHTML = '<p style="color:var(--muted);font-size:13px">Calculando varianzas...</p>';
+  document.getElementById('btnImprimirReporte').style.display = 'none';
+
+  var mesStr  = String(mes).padStart(2,'0');
+  var MESES   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var fechaFin = anio + '-' + mesStr + '-' + new Date(anio, mes, 0).getDate();
+  var erIni    = acum ? (anio + '-01-01') : (anio + '-' + mesStr + '-01');
+  var mesIni   = acum ? 1 : mes;
+
+  var empRes = await sb.from('cont_empresas').select('razon_social,rfc').eq('id', empId).single();
+  var emp = empRes.data || { razon_social:'', rfc:'' };
+
+  // Real (ER)
+  var realRes = await sb.rpc('fn_saldos_cuentas', { p_empresa_id: empId, p_fecha_ini: erIni, p_fecha_fin: fechaFin });
+  // Presupuesto acumulado
+  var pptoRes = await sb.from('cont_presupuesto')
+    .select('cuenta_id,mes,monto')
+    .eq('empresa_id', empId).eq('anio', anio)
+    .gte('mes', mesIni).lte('mes', mes);
+
+  if (realRes.error) { out.innerHTML = '<p style="color:var(--danger)">Error real: ' + realRes.error.message + '</p>'; return; }
+
+  // Build maps
+  var realMap = {};
+  (realRes.data || []).forEach(function(c) {
+    var saldo = c.naturaleza === 'A' ? parseFloat(c.haber||0) - parseFloat(c.debe||0) : parseFloat(c.debe||0) - parseFloat(c.haber||0);
+    if (c.codigo.startsWith('4') || c.codigo.startsWith('5') || c.codigo.startsWith('6')) {
+      realMap[c.cuenta_id] = { codigo: c.codigo, nombre: c.nombre, naturaleza: c.naturaleza, saldo: saldo };
+    }
+  });
+
+  var pptoMap = {};
+  (pptoRes.data || []).forEach(function(p) {
+    pptoMap[p.cuenta_id] = (pptoMap[p.cuenta_id] || 0) + parseFloat(p.monto || 0);
+  });
+
+  // Merge accounts (union of real + presupuesto)
+  var allIds = Object.keys(Object.assign({}, realMap, pptoMap)).filter(function(id) {
+    var c = realMap[id];
+    return c && (c.codigo.startsWith('4') || c.codigo.startsWith('5') || c.codigo.startsWith('6'));
+  });
+  // Also add presupuesto accounts not in real
+  Object.keys(pptoMap).forEach(function(id) { if (!allIds.includes(id)) allIds.push(id); });
+
+  // Need cuenta info for ppto-only accounts
+  var missingIds = allIds.filter(function(id){ return !realMap[id]; });
+  if (missingIds.length) {
+    var ctaRes = await sb.from('cont_catalogo_cuentas').select('id,codigo,nombre,naturaleza').in('id', missingIds.map(Number));
+    (ctaRes.data || []).forEach(function(c) {
+      realMap[c.id] = { codigo: c.codigo, nombre: c.nombre, naturaleza: c.naturaleza, saldo: 0 };
+    });
+  }
+
+  // Build rows
+  var rows = allIds.map(function(id) {
+    var cta   = realMap[id] || { codigo:'?', nombre:'?', naturaleza:'D', saldo:0 };
+    var real  = cta.saldo;
+    var ppto  = parseFloat(pptoMap[id] || 0);
+    var varMonto = real - ppto;
+    // Impacto en utilidad: ingresos favorable if real>ppto; costos favorable if real<ppto
+    var favorable = cta.codigo.startsWith('4') ? (varMonto >= 0) : (varMonto <= 0);
+    var pct = ppto !== 0 ? ((real - ppto) / Math.abs(ppto) * 100) : null;
+    return { id, codigo: cta.codigo, nombre: cta.nombre, real, ppto, varMonto, pct, favorable };
+  }).filter(function(r){ return Math.abs(r.real) > 0.01 || Math.abs(r.ppto) > 0.01; });
+
+  rows.sort(function(a,b){ return a.codigo.localeCompare(b.codigo); });
+
+  // Totales
+  var totReal = 0, totPpto = 0;
+  rows.forEach(function(r) {
+    if (r.codigo.startsWith('4')) { totReal += r.real; totPpto += r.ppto; }
+    else { totReal -= r.real; totPpto -= r.ppto; }
+  });
+  var totVar = totReal - totPpto;
+
+  var mxn = function(n) {
+    var v = parseFloat(n||0);
+    return (v<0?'(':'')+' $'+Math.abs(v).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0})+(v<0?')':'');
+  };
+  var pctFmt = function(p) { return p===null ? '—' : (p>=0?'+':'')+p.toFixed(1)+'%'; };
+  var secciones = { '4':'INGRESOS', '5':'COSTOS', '6':'GASTOS' };
+  var periodoLabel = acum ? 'Ene — ' + MESES[mes-1] + ' ' + anio : MESES[mes-1] + ' ' + anio;
+
+  var html = '<style>.var-tbl{width:100%;border-collapse:collapse;font-size:12px}.var-tbl th{padding:7px 10px;background:var(--bg3);color:var(--muted);font-weight:600;font-size:11px;text-align:right;white-space:nowrap}.var-tbl th:first-child{text-align:left}.var-tbl td{padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap}.var-tbl tr:hover td{background:var(--bg3)}.var-tbl .sec-hdr td{background:rgba(99,102,241,.08);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.var-tbl .subtot td{background:var(--bg3);font-weight:700}.var-tbl .total-row td{background:rgba(99,102,241,.12);font-weight:800;font-size:13px;border-top:2px solid var(--border)}</style>';
+  html += '<div style="text-align:center;padding:14px 0 10px;border-bottom:2px solid var(--border);margin-bottom:14px">';
+  html += '<div style="font-size:15px;font-weight:800">' + (emp.razon_social||'') + '</div>';
+  html += '<div style="font-size:14px;font-weight:700;color:var(--accent);margin:4px 0">VARIANZAS PRESUPUESTO vs REAL</div>';
+  html += '<div style="font-size:11px;color:var(--muted)">Periodo: ' + periodoLabel + '</div></div>';
+
+  html += '<table class="var-tbl"><thead><tr>';
+  html += '<th style="text-align:left;min-width:220px">Cuenta</th>';
+  html += '<th>Real</th><th>Presupuesto</th><th>Varianza $</th><th>Varianza %</th><th>&#9650;&#9660;</th>';
+  html += '</tr></thead><tbody>';
+
+  var currentSec = '', secReal = 0, secPpto = 0;
+  rows.forEach(function(r, i) {
+    var sec = r.codigo[0];
+    if (sec !== currentSec) {
+      if (currentSec) {
+        // Subtotal previous section
+        var sv = secReal - secPpto;
+        html += '<tr class="subtot"><td>Total ' + (secciones[currentSec]||currentSec) + '</td><td style="text-align:right">' + mxn(secReal) + '</td><td style="text-align:right">' + mxn(secPpto) + '</td><td style="text-align:right;color:' + (sv>=0?'#6ee7b7':'#fca5a5') + '">' + mxn(sv) + '</td><td colspan="2"></td></tr>';
+      }
+      currentSec = sec; secReal = 0; secPpto = 0;
+      html += '<tr class="sec-hdr"><td colspan="6">' + (secciones[sec]||sec+'xxx') + '</td></tr>';
+    }
+    secReal += r.real; secPpto += r.ppto;
+    var varColor = r.favorable ? '#6ee7b7' : '#fca5a5';
+    var arrow    = r.favorable ? '&#9650;' : '&#9660;';
+    html += '<tr><td><span style="font-family:monospace;color:var(--accent);font-size:10px">' + r.codigo + '</span> ' + r.nombre.substring(0,30) + '</td>';
+    html += '<td style="text-align:right">' + mxn(r.real) + '</td>';
+    html += '<td style="text-align:right;color:var(--muted)">' + mxn(r.ppto) + '</td>';
+    html += '<td style="text-align:right;color:' + varColor + '">' + mxn(r.varMonto) + '</td>';
+    html += '<td style="text-align:right;color:' + varColor + '">' + pctFmt(r.pct) + '</td>';
+    html += '<td style="text-align:center;color:' + varColor + '">' + (r.ppto > 0 ? arrow : '—') + '</td></tr>';
+  });
+  if (currentSec) {
+    var sv2 = secReal - secPpto;
+    html += '<tr class="subtot"><td>Total ' + (secciones[currentSec]||currentSec) + '</td><td style="text-align:right">' + mxn(secReal) + '</td><td style="text-align:right">' + mxn(secPpto) + '</td><td style="text-align:right;color:' + (sv2>=0?'#6ee7b7':'#fca5a5') + '">' + mxn(sv2) + '</td><td colspan="2"></td></tr>';
+  }
+
+  var totVarColor = totVar >= 0 ? '#6ee7b7' : '#fca5a5';
+  html += '<tr class="total-row"><td>UTILIDAD NETA</td><td style="text-align:right">' + mxn(totReal) + '</td><td style="text-align:right">' + mxn(totPpto) + '</td><td style="text-align:right;color:' + totVarColor + '">' + mxn(totVar) + '</td><td style="text-align:right;color:' + totVarColor + '">' + pctFmt(totPpto ? totVar/Math.abs(totPpto)*100 : null) + '</td><td style="text-align:center;font-size:14px;color:' + totVarColor + '">' + (totVar>=0?'&#9650;':'&#9660;') + '</td></tr>';
+  html += '</tbody></table>';
+
+  if (!rows.length) html = '<p style="color:var(--muted);text-align:center;padding:20px">Sin datos. Captura el presupuesto en el tab 💰 Presupuesto primero.</p>';
+
+  out.innerHTML = html;
+  document.getElementById('btnImprimirReporte').style.display = '';
+};
 
 // ==================== EFE — ESTADO DE FLUJO DE EFECTIVO (NIF B-2 Indirecto) ====================
 
