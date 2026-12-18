@@ -383,6 +383,8 @@
     <div class="tab active" data-tab="xml"><span class="tab-icon">&#128194;</span> XML / CFDIs</div>
     <div class="tab" data-tab="polizas"><span class="tab-icon">&#128221;</span> P&oacute;lizas</div>
     <div class="tab" data-tab="periodos"><span class="tab-icon">&#128197;</span> Periodos</div>
+    <div class="sidebar-label" style="margin-top:8px">SAT</div>
+    <div class="tab" data-tab="sat"><span class="tab-icon">&#128228;</span> Contabilidad-e</div>
 
     <!-- ── Pie del sidebar ── -->
     <div style="margin-top:auto;padding:16px 14px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:20px">
@@ -547,6 +549,69 @@
       </div>
     </div>
 
+    <!-- ══ TAB: SAT Contabilidad-e ══ -->
+    <div class="view" data-view="sat">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+          <div>
+            <div style="font-size:14px;font-weight:700">Contabilidad Electr&oacute;nica SAT</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Anexo 24 RMF &middot; Cat&aacute;logo de Cuentas y Balanza de Comprobaci&oacute;n</div>
+          </div>
+        </div>
+        <!-- Controles -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Empresa</label><br>
+            <select id="satEmpresaSel" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="">Selecciona...</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Mes</label><br>
+            <select id="satMes" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="1">01 - Enero</option><option value="2">02 - Febrero</option><option value="3">03 - Marzo</option>
+              <option value="4">04 - Abril</option><option value="5">05 - Mayo</option><option value="6">06 - Junio</option>
+              <option value="7">07 - Julio</option><option value="8">08 - Agosto</option><option value="9">09 - Septiembre</option>
+              <option value="10">10 - Octubre</option><option value="11">11 - Noviembre</option><option value="12">12 - Diciembre</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
+            <input type="number" id="satAnio" min="2020" max="2035" value="2027" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Tipo de env&iacute;o</label><br>
+            <select id="satTipoEnvio" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="N">N - Normal</option>
+              <option value="C">C - Complementaria</option>
+              <option value="XN">XN - Inicio</option>
+              <option value="XC">XC - Inicio complementaria</option>
+            </select>
+          </div>
+        </div>
+        <!-- Botones de exportacion -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div style="border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;background:var(--bg)">
+            <div style="font-size:28px;margin-bottom:8px">&#128218;</div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">Cat&aacute;logo de Cuentas</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">CatalogoCuentas_1_3 &middot; Env&iacute;o mensual</div>
+            <button onclick="exportarCatalogo()" style="width:100%;padding:9px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer">
+              Descargar XML
+            </button>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;background:var(--bg)">
+            <div style="font-size:28px;margin-bottom:8px">&#9878;</div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">Balanza de Comprobaci&oacute;n</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">BalanzaComprobacion_1_3 &middot; Env&iacute;o mensual</div>
+            <button onclick="exportarBalanza()" style="width:100%;padding:9px;border:none;border-radius:8px;background:var(--success);color:#fff;font-weight:700;font-size:13px;cursor:pointer">
+              Descargar XML
+            </button>
+          </div>
+        </div>
+        <div id="satLog" style="display:none;margin-top:14px;padding:10px 14px;border-radius:8px;font-size:12px"></div>
+      </div>
+    </div>
+
   </main>
   </div><!-- /app-body -->
 
@@ -563,7 +628,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.17.5';
+const APP_VERSION = '2026.12.17.6';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -696,6 +761,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     if (target === 'polizas') { cargarEmpresasEnSelectores(); }
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
     if (target === 'empresas') { cargarListaEmpresas(); }
+    if (target === 'sat')      { cargarEmpresasEnSat(); }
   });
 });
 
@@ -1958,6 +2024,186 @@ window.contabilizarLoteCompleto = async function contabilizarLoteCompleto(loteId
 };
 
 // ==================== Periodos (Sprint 1 · Paso 1) ====================
+
+// ==================== SAT Contabilidad-e (Anexo 24 RMF) ====================
+
+function escXml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function descargarXml(contenido, nombreArchivo) {
+  var blob = new Blob([contenido], { type: 'application/xml;charset=utf-8' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href = url; a.download = nombreArchivo;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+function satLog(msg, tipo) {
+  var el = document.getElementById('satLog');
+  if (!el) return;
+  el.style.display = 'block';
+  el.style.background = tipo === 'err' ? 'rgba(220,38,38,.08)' : 'rgba(22,163,74,.08)';
+  el.style.border     = tipo === 'err' ? '1px solid var(--danger)' : '1px solid var(--success)';
+  el.style.color      = tipo === 'err' ? 'var(--danger)' : 'var(--success)';
+  el.textContent = msg;
+}
+
+async function cargarEmpresasEnSat() {
+  var sel = document.getElementById('satEmpresaSel');
+  if (!sel) return;
+  var res = await sb.from('cont_empresas').select('id,nombre_corto,rfc').order('nombre_corto');
+  if (res.error || !res.data) return;
+  var html = '<option value="">Selecciona...</option>';
+  res.data.forEach(function(e) {
+    html += '<option value="' + e.id + '" data-rfc="' + (e.rfc||'') + '">' + e.nombre_corto + '</option>';
+  });
+  sel.innerHTML = html;
+  // Pre-seleccionar empresa activa
+  if (empresaActiva) { sel.value = empresaActiva.id; }
+  // Pre-seleccionar mes actual
+  var satMes = document.getElementById('satMes');
+  if (satMes) satMes.value = new Date().getMonth() + 1;
+}
+
+window.exportarCatalogo = async function exportarCatalogo() {
+  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var mes   = document.getElementById('satMes').value;
+  var anio  = document.getElementById('satAnio').value;
+  var tipo  = document.getElementById('satTipoEnvio').value;
+  if (!empId) { satLog('Selecciona una empresa primero.', 'err'); return; }
+
+  var empRes = await sb.from('cont_empresas').select('rfc,nombre_corto').eq('id', empId).single();
+  if (empRes.error) { satLog('Error al cargar empresa: ' + empRes.error.message, 'err'); return; }
+  var rfc = empRes.data.rfc || '';
+  var mesStr = String(mes).padStart(2, '0');
+
+  var catRes = await sb.from('cont_catalogo_cuentas')
+    .select('codigo,nombre,codigo_agrupador_sat,nivel,naturaleza,acepta_movimientos')
+    .eq('empresa_id', empId)
+    .eq('activa', true)
+    .order('codigo', {ascending:true});
+  if (catRes.error) { satLog('Error al cargar catalogo: ' + catRes.error.message, 'err'); return; }
+
+  var xml  = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<catalogocuentas:Catalogo';
+  xml += ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
+  xml += ' xmlns:catalogocuentas="http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/CatalogoCuentas"';
+  xml += ' xsi:schemaLocation="http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/CatalogoCuentas http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/CatalogoCuentas/CatalogoCuentas_1_3.xsd"';
+  xml += ' Version="1.3"';
+  xml += ' RFC="' + escXml(rfc) + '"';
+  xml += ' Mes="' + mesStr + '"';
+  xml += ' Anio="' + anio + '"';
+  xml += ' TipoEnvio="' + tipo + '">\n';
+
+  (catRes.data || []).forEach(function(c) {
+    var natur = (c.naturaleza || 'D').toUpperCase();
+    if (!['D','A','DA'].includes(natur)) natur = 'D';
+    xml += '  <catalogocuentas:Ctas';
+    xml += ' NumCta="' + escXml(c.codigo) + '"';
+    xml += ' Desc="' + escXml(c.nombre) + '"';
+    xml += ' CodAgrup="' + escXml(c.codigo_agrupador_sat || c.codigo) + '"';
+    xml += ' Nivel="' + (c.nivel || 1) + '"';
+    xml += ' Natur="' + natur + '"';
+    xml += '/>\n';
+  });
+
+  xml += '</catalogocuentas:Catalogo>';
+
+  var archivo = rfc + mesStr + anio + 'CT.xml';
+  descargarXml(xml, archivo);
+  satLog('Catalogo generado: ' + archivo + ' (' + (catRes.data||[]).length + ' cuentas)', 'ok');
+};
+
+window.exportarBalanza = async function exportarBalanza() {
+  var empId = parseInt(document.getElementById('satEmpresaSel').value);
+  var mes   = parseInt(document.getElementById('satMes').value);
+  var anio  = parseInt(document.getElementById('satAnio').value);
+  var tipo  = document.getElementById('satTipoEnvio').value;
+  if (!empId) { satLog('Selecciona una empresa primero.', 'err'); return; }
+
+  var empRes = await sb.from('cont_empresas').select('rfc,nombre_corto').eq('id', empId).single();
+  if (empRes.error) { satLog('Error empresa: ' + empRes.error.message, 'err'); return; }
+  var rfc = empRes.data.rfc || '';
+  var mesStr = String(mes).padStart(2, '0');
+
+  // Cargar catalogo de cuentas para saber naturaleza
+  var catRes = await sb.from('cont_catalogo_cuentas')
+    .select('id,codigo,nombre,naturaleza')
+    .eq('empresa_id', empId).eq('activa', true).order('codigo');
+  if (catRes.error) { satLog('Error catalogo: ' + catRes.error.message, 'err'); return; }
+  var cuentaMap = {};
+  (catRes.data || []).forEach(function(c){ cuentaMap[c.id] = c; });
+
+  // Movimientos del año completo hasta el mes seleccionado
+  var movsRes = await sb.from('cont_polizas_detalles')
+    .select('cuenta_id,debe,haber,poliza:cont_polizas!inner(empresa_id,periodo:cont_periodos!inner(anio,mes))')
+    .eq('poliza.empresa_id', empId);
+  if (movsRes.error) { satLog('Error movimientos: ' + movsRes.error.message, 'err'); return; }
+
+  // Agrupar: saldoIni = acumulado hasta mes-1, debe/haber = mes actual
+  var acum = {}; // cuenta_id -> {saldoIni, debe, haber}
+  (movsRes.data || []).forEach(function(m) {
+    var per = m.poliza && m.poliza.periodo;
+    if (!per || per.anio !== anio) return;
+    var cid = m.cuenta_id;
+    if (!acum[cid]) acum[cid] = {saldoIni:0, debe:0, haber:0};
+    var d = parseFloat(m.debe)||0, h = parseFloat(m.haber)||0;
+    if (per.mes < mes) {
+      acum[cid].saldoIni += d - h; // acumulado neto previo
+    } else if (per.mes === mes) {
+      acum[cid].debe  += d;
+      acum[cid].haber += h;
+    }
+  });
+
+  var cuentasConMovs = Object.keys(acum);
+  if (!cuentasConMovs.length) {
+    satLog('Sin movimientos en el periodo ' + mesStr + '/' + anio, 'err'); return;
+  }
+
+  // Generar XML Balanza
+  var fechaMod = anio + '-' + mesStr + '-' + (new Date(anio, mes, 0).getDate());
+  var xml  = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<BCE:Balanza';
+  xml += ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
+  xml += ' xmlns:BCE="http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/BalanzaComprobacion"';
+  xml += ' xsi:schemaLocation="http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/BalanzaComprobacion http://www.sat.gob.mx/esquemas/ContabilidadE/1_3/BalanzaComprobacion/BalanzaComprobacion_1_3.xsd"';
+  xml += ' Version="1.3"';
+  xml += ' RFC="' + escXml(rfc) + '"';
+  xml += ' Mes="' + mesStr + '"';
+  xml += ' Anio="' + anio + '"';
+  xml += ' TipoEnvio="' + tipo + '"';
+  xml += ' FechaModBal="' + fechaMod + '">\n';
+
+  // Ordenar por código de cuenta
+  cuentasConMovs.sort(function(a,b){
+    var ca = (cuentaMap[a]||{}).codigo||'', cb = (cuentaMap[b]||{}).codigo||'';
+    return ca.localeCompare(cb);
+  });
+
+  cuentasConMovs.forEach(function(cid) {
+    var ct  = cuentaMap[cid];
+    if (!ct) return;
+    var v   = acum[cid];
+    var ini = v.saldoIni;
+    var fin = ini + v.debe - v.haber;
+    xml += '  <BCE:Ctas';
+    xml += ' NumCta="' + escXml(ct.codigo) + '"';
+    xml += ' SaldoIni="' + ini.toFixed(2) + '"';
+    xml += ' Debe="' + v.debe.toFixed(2) + '"';
+    xml += ' Haber="' + v.haber.toFixed(2) + '"';
+    xml += ' SaldoFin="' + fin.toFixed(2) + '"';
+    xml += '/>\n';
+  });
+
+  xml += '</BCE:Balanza>';
+
+  var archivo = rfc + mesStr + anio + 'BN.xml';
+  descargarXml(xml, archivo);
+  satLog('Balanza generada: ' + archivo + ' (' + cuentasConMovs.length + ' cuentas con movimiento)', 'ok');
+};
 
 // ==================== Empresa Activa Global ====================
 
