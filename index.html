@@ -388,6 +388,7 @@
     <div class="tab" data-tab="auxiliar"><span class="tab-icon">&#128202;</span> Auxiliar</div>
     <div class="tab" data-tab="reportes"><span class="tab-icon">&#128196;</span> Reportes</div>
     <div class="tab" data-tab="presupuesto"><span class="tab-icon">&#128181;</span> Presupuesto</div>
+    <div class="tab" data-tab="grupo"><span class="tab-icon">&#127758;</span> Grupo</div>
     <div class="tab" data-tab="cierre"><span class="tab-icon">&#128274;</span> Cierre</div>
 
     <!-- ── Pie del sidebar ── -->
@@ -718,15 +719,41 @@
             <span style="font-size:11px;color:var(--muted);padding-bottom:4px">Los c&oacute;digos listados se tratan como Caja/Bancos. Separa con comas.<br>Ejemplo: <code style="color:var(--accent)">111</code> = Caja &nbsp;|&nbsp; <code style="color:var(--accent)">112</code> = Bancos</span>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px">
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px">
           <button onclick="generarReporte('bg')"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Balance General</button>
           <button onclick="generarReporte('er')"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Estado de Resultados</button>
           <button onclick="generarReporte('ambos')" style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Ambos</button>
           <button onclick="generarEFE()"            style="padding:9px;border:none;border-radius:8px;background:#0369a1;color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Flujo Efectivo</button>
           <button onclick="generarVarianzas()"      style="padding:9px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Varianzas</button>
+          <button onclick="generarConsolidado()"    style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">&#9654; Consolidado</button>
         </div>
         <!-- Output -->
         <div id="rptOutput"></div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: GRUPO (Dashboard Ejecutivo) ══ -->
+    <div class="view" data-view="grupo">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <div>
+            <div style="font-size:14px;font-weight:700">&#127758; Dashboard Ejecutivo &mdash; Grupo MI Global</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">KPIs consolidados por empresa &middot; Tiempo real</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <select id="grupoMes" style="padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--panel);color:var(--text)">
+              <option value="1">01 Ene</option><option value="2">02 Feb</option><option value="3">03 Mar</option>
+              <option value="4">04 Abr</option><option value="5">05 May</option><option value="6">06 Jun</option>
+              <option value="7">07 Jul</option><option value="8">08 Ago</option><option value="9">09 Sep</option>
+              <option value="10">10 Oct</option><option value="11">11 Nov</option><option value="12">12 Dic</option>
+            </select>
+            <input type="number" id="grupoAnio" value="2027" min="2020" max="2035" style="width:80px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--panel);color:var(--text)">
+            <button onclick="cargarDashboardGrupo()" style="padding:7px 16px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer">&#128260; Actualizar</button>
+          </div>
+        </div>
+        <div id="grupoDashboard">
+          <p style="color:var(--muted);font-size:13px;text-align:center;padding:30px">Selecciona mes y ejercicio &rarr; Actualizar</p>
+        </div>
       </div>
     </div>
 
@@ -891,7 +918,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.7';
+const APP_VERSION = '2026.12.18.8';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1025,6 +1052,7 @@ document.querySelectorAll('.tab').forEach(function(tab) {
     if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
     if (target === 'empresas') { cargarListaEmpresas(); }
     if (target === 'sat')      { cargarEmpresasEnSat(); }
+    if (target === 'grupo')       { initDashboardGrupo(); }
     if (target === 'reportes')    { cargarEmpresasEnReportes(); }
     if (target === 'presupuesto') { cargarEmpresasEnPresupuesto(); }
     if (target === 'auxiliar') { cargarEmpresasEnAuxiliar(); }
@@ -3516,6 +3544,252 @@ window.generarVarianzas = async function generarVarianzas() {
   html += '</tbody></table>';
 
   if (!rows.length) html = '<p style="color:var(--muted);text-align:center;padding:20px">Sin datos. Captura el presupuesto en el tab 💰 Presupuesto primero.</p>';
+
+  out.innerHTML = html;
+  document.getElementById('btnImprimirReporte').style.display = '';
+};
+
+// ==================== DASHBOARD EJECUTIVO GRUPO + CONSOLIDADO ====================
+
+function initDashboardGrupo() {
+  var mes = document.getElementById('grupoMes');
+  if (mes && !mes.value) mes.value = new Date().getMonth() + 1;
+  var anio = document.getElementById('grupoAnio');
+  if (anio) anio.value = new Date().getFullYear();
+}
+
+window.cargarDashboardGrupo = async function cargarDashboardGrupo() {
+  var mes  = parseInt(document.getElementById('grupoMes').value);
+  var anio = parseInt(document.getElementById('grupoAnio').value);
+  var cont = document.getElementById('grupoDashboard');
+  var MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+  cont.innerHTML = '<p style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Cargando datos del grupo...</p>';
+
+  var mesStr  = String(mes).padStart(2,'0');
+  var fechaFin = anio + '-' + mesStr + '-' + new Date(anio, mes, 0).getDate();
+  var fechaIni = anio + '-01-01';
+
+  // Cargar todas las empresas
+  var empRes = await sb.from('cont_empresas').select('id,nombre_corto,rfc,regimen_fiscal').order('id');
+  if (empRes.error || !empRes.data || !empRes.data.length) {
+    cont.innerHTML = '<p style="color:var(--danger)">Error al cargar empresas.</p>'; return;
+  }
+  var empresas = empRes.data;
+
+  // Lanzar queries en paralelo (fn_saldos_cuentas para cada empresa: BG + ER + presupuesto YTD)
+  var queries = empresas.map(function(emp) {
+    return Promise.all([
+      sb.rpc('fn_saldos_cuentas', { p_empresa_id: emp.id, p_fecha_ini: '1900-01-01', p_fecha_fin: fechaFin }),
+      sb.rpc('fn_saldos_cuentas', { p_empresa_id: emp.id, p_fecha_ini: fechaIni, p_fecha_fin: fechaFin }),
+      sb.from('cont_presupuesto').select('cuenta_id,mes,monto').eq('empresa_id', emp.id).eq('anio', anio).gte('mes',1).lte('mes', mes)
+    ]);
+  });
+  var results = await Promise.all(queries);
+
+  var mxnK = function(n) {
+    var v = Math.abs(parseFloat(n||0));
+    if (v >= 1000000) return (n<0?'-':'') + '$' + (v/1000000).toFixed(1) + 'M';
+    if (v >= 1000)    return (n<0?'-':'') + '$' + (v/1000).toFixed(0) + 'K';
+    return (n<0?'-':'') + '$' + v.toFixed(0);
+  };
+
+  // Procesar cada empresa
+  var cardsHtml = '';
+  var grupoIng = 0, grupoUtil = 0, grupoEfe = 0, grupoPptoUtil = 0;
+
+  empresas.forEach(function(emp, idx) {
+    var bgData = results[idx][0].data || [];
+    var erData = results[idx][1].data || [];
+    var pptoData = results[idx][2].data || [];
+
+    // ER: ingresos y gastos YTD
+    var totIng = 0, totCosGas = 0;
+    erData.forEach(function(c) {
+      var saldo = c.naturaleza === 'A' ? parseFloat(c.haber||0) - parseFloat(c.debe||0) : parseFloat(c.debe||0) - parseFloat(c.haber||0);
+      if (c.codigo.startsWith('4')) totIng += saldo;
+      if (c.codigo.startsWith('5') || c.codigo.startsWith('6')) totCosGas += saldo;
+    });
+    var utilidad = totIng - totCosGas;
+    var margen   = totIng > 0 ? (utilidad / totIng * 100).toFixed(1) : 0;
+
+    // Efectivo (cuentas 111/112 del BG actual)
+    var efectivo = 0;
+    bgData.forEach(function(c) {
+      if (c.codigo.startsWith('111') || c.codigo.startsWith('112') || c.codigo.startsWith('1101') || c.codigo.startsWith('1102')) {
+        efectivo += parseFloat(c.debe||0) - parseFloat(c.haber||0);
+      }
+    });
+
+    // Presupuesto utilidad
+    var pptoIng = 0, pptoCosGas = 0;
+    pptoData.forEach(function(p) {
+      var c = erData.find(function(x){ return x.cuenta_id === p.cuenta_id; });
+      var codigo = c ? c.codigo : '';
+      if (codigo.startsWith('4')) pptoIng += parseFloat(p.monto||0);
+      if (codigo.startsWith('5') || codigo.startsWith('6')) pptoCosGas += parseFloat(p.monto||0);
+    });
+    var pptoUtil = pptoIng - pptoCosGas;
+    var varUtil  = pptoUtil !== 0 ? utilidad - pptoUtil : null;
+
+    grupoIng  += totIng;
+    grupoUtil += utilidad;
+    grupoEfe  += efectivo;
+    grupoPptoUtil += pptoUtil;
+
+    var clr = EMPRESA_COLORS[emp.id] || DEFAULT_COLOR;
+    var utilColor = utilidad >= 0 ? '#6ee7b7' : '#fca5a5';
+    var efeColor  = efectivo >= 0 ? 'var(--text)' : '#fca5a5';
+    var varLabel  = varUtil !== null ? (varUtil >= 0 ? '▲ ' : '▼ ') + mxnK(Math.abs(varUtil)) + ' vs ppto' : '';
+    var varColor  = varUtil !== null ? (varUtil >= 0 ? '#6ee7b7' : '#fca5a5') : 'var(--muted)';
+
+    cardsHtml += '<div style="border-radius:14px;overflow:hidden;border:1px solid ' + clr.border + ';flex:1;min-width:200px">';
+    // Header con color empresa
+    cardsHtml += '<div style="background:' + clr.bg + ';padding:14px 16px">';
+    cardsHtml += '<div style="display:flex;align-items:center;gap:10px">';
+    cardsHtml += '<div style="width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff">' + (emp.nombre_corto||'?').substring(0,2).toUpperCase() + '</div>';
+    cardsHtml += '<div><div style="font-size:13px;font-weight:800;color:#fff">' + emp.nombre_corto + '</div><div style="font-size:10px;color:rgba(255,255,255,.65)">' + (emp.rfc||'') + '</div></div>';
+    cardsHtml += '</div></div>';
+    // Body KPIs
+    cardsHtml += '<div style="background:var(--bg2);padding:14px 16px">';
+    cardsHtml += kpiRow('Ingresos YTD', mxnK(totIng), 'var(--text)');
+    cardsHtml += kpiRow('Costos + Gastos', mxnK(totCosGas), 'var(--muted)');
+    cardsHtml += kpiRow('Utilidad', mxnK(utilidad), utilColor);
+    cardsHtml += kpiRow('Margen', margen + '%', utilColor);
+    cardsHtml += kpiRow('Efectivo', mxnK(efectivo), efeColor);
+    if (varLabel) cardsHtml += kpiRow('', varLabel, varColor);
+    cardsHtml += '</div></div>';
+  });
+
+  function kpiRow(label, val, color) {
+    return '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04)">' +
+      '<span style="color:var(--muted)">' + label + '</span>' +
+      '<span style="font-weight:700;color:' + color + '">' + val + '</span></div>';
+  }
+
+  // Fila consolidada del grupo
+  var grupoVar = grupoPptoUtil !== 0 ? grupoUtil - grupoPptoUtil : null;
+  cardsHtml += '<div style="border-radius:14px;overflow:hidden;border:1px solid rgba(99,102,241,.5);flex:1;min-width:200px">';
+  cardsHtml += '<div style="background:linear-gradient(135deg,#312e81,#4f46e5);padding:14px 16px">';
+  cardsHtml += '<div style="display:flex;align-items:center;gap:10px">';
+  cardsHtml += '<div style="width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff">GR</div>';
+  cardsHtml += '<div><div style="font-size:13px;font-weight:800;color:#fff">GRUPO</div><div style="font-size:10px;color:rgba(255,255,255,.65)">Consolidado (' + empresas.length + ' empresas)</div></div>';
+  cardsHtml += '</div></div>';
+  cardsHtml += '<div style="background:var(--bg2);padding:14px 16px">';
+  cardsHtml += kpiRow('Ingresos YTD', mxnK(grupoIng), 'var(--text)');
+  cardsHtml += kpiRow('Utilidad', mxnK(grupoUtil), grupoUtil>=0?'#6ee7b7':'#fca5a5');
+  cardsHtml += kpiRow('Margen', grupoIng>0?(grupoUtil/grupoIng*100).toFixed(1)+'%':'—', grupoUtil>=0?'#6ee7b7':'#fca5a5');
+  cardsHtml += kpiRow('Efectivo Total', mxnK(grupoEfe), grupoEfe>=0?'var(--text)':'#fca5a5');
+  if (grupoVar !== null) cardsHtml += kpiRow('', (grupoVar>=0?'▲ ':'▼ ') + mxnK(Math.abs(grupoVar)) + ' vs ppto', grupoVar>=0?'#6ee7b7':'#fca5a5');
+  cardsHtml += '</div></div>';
+
+  cont.innerHTML = '<div style="margin-bottom:10px"><span style="font-size:11px;color:var(--muted)">YTD Enero — ' + MESES[mes-1] + ' ' + anio + ' &nbsp;|&nbsp; Actualizado: ' + new Date().toLocaleTimeString('es-MX') + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:12px">' + cardsHtml + '</div>';
+};
+
+window.generarConsolidado = async function generarConsolidado() {
+  var mes  = parseInt(document.getElementById('rptMes').value);
+  var anio = parseInt(document.getElementById('rptAnio').value);
+  var acum = document.getElementById('rptErAcum').value === '1';
+  var out  = document.getElementById('rptOutput');
+
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var mesStr  = String(mes).padStart(2,'0');
+  var fechaFin = anio + '-' + mesStr + '-' + new Date(anio, mes, 0).getDate();
+  var erIni    = acum ? (anio + '-01-01') : (anio + '-' + mesStr + '-01');
+
+  out.innerHTML = '<p style="color:var(--muted);font-size:13px">Generando consolidado del grupo...</p>';
+  document.getElementById('btnImprimirReporte').style.display = 'none';
+
+  var empRes = await sb.from('cont_empresas').select('id,nombre_corto').order('id');
+  if (empRes.error || !empRes.data || !empRes.data.length) { out.innerHTML = '<p style="color:var(--danger)">Sin empresas.</p>'; return; }
+
+  var empresas = empRes.data;
+
+  // Paralelo: BG + ER para todas las empresas
+  var bgQueries = empresas.map(function(e) {
+    return sb.rpc('fn_saldos_cuentas', { p_empresa_id: e.id, p_fecha_ini: '1900-01-01', p_fecha_fin: fechaFin });
+  });
+  var erQueries = empresas.map(function(e) {
+    return sb.rpc('fn_saldos_cuentas', { p_empresa_id: e.id, p_fecha_ini: erIni, p_fecha_fin: fechaFin });
+  });
+  var allRes = await Promise.all(bgQueries.concat(erQueries));
+  var bgResults = allRes.slice(0, empresas.length);
+  var erResults = allRes.slice(empresas.length);
+
+  // Merge by codigo (sum debits/credits across all companies)
+  function merge(results) {
+    var map = {};
+    results.forEach(function(res) {
+      (res.data || []).forEach(function(c) {
+        if (!map[c.codigo]) map[c.codigo] = { codigo: c.codigo, nombre: c.nombre, naturaleza: c.naturaleza, debe: 0, haber: 0 };
+        map[c.codigo].debe  += parseFloat(c.debe  || 0);
+        map[c.codigo].haber += parseFloat(c.haber || 0);
+      });
+    });
+    return Object.values(map).map(function(c) {
+      c.saldo = c.naturaleza === 'A' ? c.haber - c.debe : c.debe - c.haber;
+      return c;
+    }).filter(function(c){ return Math.abs(c.saldo) > 0.005; }).sort(function(a,b){ return a.codigo.localeCompare(b.codigo); });
+  }
+
+  var bgConsolidado = merge(bgResults);
+  var erConsolidado = merge(erResults);
+
+  var mxn = function(n) {
+    var v = parseFloat(n||0);
+    return (v<0?'(':'')+' $'+Math.abs(v).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0})+(v<0?')':'');
+  };
+
+  var html = '<style>.rpt-wrap{font-family:-apple-system,"Segoe UI",sans-serif;font-size:13px;color:var(--text)}.rpt-header{text-align:center;padding:16px 0 10px;border-bottom:2px solid var(--border);margin-bottom:14px}.rpt-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);padding:8px 0 4px;border-bottom:1px solid var(--border);margin-bottom:4px}.rpt-row{display:flex;justify-content:space-between;padding:4px 8px;border-radius:4px;font-size:12px}.rpt-row:hover{background:var(--bg3)}.rpt-subtotal{display:flex;justify-content:space-between;padding:6px 8px;font-weight:700;font-size:12px;border-top:1px solid var(--border);margin-top:4px;background:var(--bg3);border-radius:4px}.rpt-total{display:flex;justify-content:space-between;padding:8px 10px;font-weight:800;font-size:13px;border-top:2px solid var(--border);margin-top:8px;border-radius:6px;background:rgba(99,102,241,.1)}.rpt-divider{border:none;border-top:1px solid var(--border);margin:16px 0}</style>';
+  html += '<div class="rpt-wrap">';
+  html += '<div class="rpt-header"><h2 style="font-size:14px;font-weight:800">GRUPO MI GLOBAL &mdash; CONSOLIDADO</h2><h3 style="font-size:13px;color:var(--accent);margin:4px 0">' + empresas.map(function(e){ return e.nombre_corto; }).join(' &middot; ') + '</h3><p style="font-size:11px;color:var(--muted)">Periodo: ' + (acum ? 'Ene — ':MESES[mes-1]+' ') + MESES[mes-1] + ' ' + anio + ' &nbsp;|&nbsp; Suma de ' + empresas.length + ' empresas &nbsp;|&nbsp; Sin eliminaciones intercompañía</p></div>';
+
+  // ── BG Consolidado ──
+  function renderSec(cuentas, prefijos) {
+    var out2 = '';
+    prefijos.forEach(function(p) {
+      var items = cuentas.filter(function(c){ return c.codigo.startsWith(p.prefix); });
+      if (!items.length) return;
+      out2 += '<div style="font-size:10px;font-weight:700;color:var(--muted);padding:4px 8px;text-transform:uppercase">' + p.label + '</div>';
+      var tot = 0;
+      items.forEach(function(c) { tot += c.saldo; out2 += '<div class="rpt-row"><span style="font-family:monospace;color:var(--accent);font-size:10px;min-width:60px">' + c.codigo + '</span><span style="flex:1;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + c.nombre + '</span><span style="font-family:monospace;text-align:right;white-space:nowrap;min-width:110px">' + mxn(c.saldo) + '</span></div>'; });
+      out2 += '<div class="rpt-subtotal"><span>Total ' + p.label + '</span><span>' + mxn(tot) + '</span></div>';
+    });
+    return out2;
+  }
+
+  html += '<h3 style="font-size:12px;font-weight:800;text-align:center;padding:6px 0;color:var(--text)">BALANCE GENERAL CONSOLIDADO</h3>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">';
+  html += '<div><div class="rpt-section-title">ACTIVO</div>';
+  html += renderSec(bgConsolidado.filter(function(c){ return c.codigo.startsWith('1'); }), [
+    {prefix:'11',label:'Circulante'},{prefix:'12',label:'Fijo'},{prefix:'13',label:'Diferido'},{prefix:'1',label:'Otro Activo'}
+  ]);
+  var totActivo = bgConsolidado.filter(function(c){ return c.codigo.startsWith('1'); }).reduce(function(s,c){ return s+c.saldo; },0);
+  html += '<div class="rpt-total"><span>TOTAL ACTIVO</span><span>' + mxn(totActivo) + '</span></div></div>';
+
+  html += '<div><div class="rpt-section-title">PASIVO + CAPITAL</div>';
+  html += renderSec(bgConsolidado.filter(function(c){ return c.codigo.startsWith('2') || c.codigo.startsWith('3'); }), [
+    {prefix:'21',label:'Pasivo CP'},{prefix:'22',label:'Pasivo LP'},{prefix:'2',label:'Otro Pasivo'},{prefix:'3',label:'Capital Contable'}
+  ]);
+  var totPC = bgConsolidado.filter(function(c){ return c.codigo.startsWith('2') || c.codigo.startsWith('3'); }).reduce(function(s,c){ return s+c.saldo; },0);
+  html += '<div class="rpt-total"><span>PASIVO + CAPITAL</span><span>' + mxn(totPC) + '</span></div>';
+  var diff = Math.abs(totActivo - totPC);
+  html += '<div style="text-align:center;padding:8px;margin-top:6px;border-radius:6px;font-size:12px;background:' + (diff<1?'rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.3);color:#6ee7b7':'rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:#fca5a5') + '">' + (diff<1?'&#10003; Cuadra':'&#9888; Dif. ' + mxn(diff)) + '</div>';
+  html += '</div></div>';
+
+  html += '<hr class="rpt-divider">';
+
+  // ── ER Consolidado ──
+  html += '<h3 style="font-size:12px;font-weight:800;text-align:center;padding:6px 0;color:var(--text)">ESTADO DE RESULTADOS CONSOLIDADO</h3>';
+  html += renderSec(erConsolidado.filter(function(c){ return c.codigo.startsWith('4'); }), [{prefix:'4',label:'Ingresos'}]);
+  html += renderSec(erConsolidado.filter(function(c){ return c.codigo.startsWith('5'); }), [{prefix:'5',label:'Costos'}]);
+  html += renderSec(erConsolidado.filter(function(c){ return c.codigo.startsWith('6'); }), [{prefix:'6',label:'Gastos'}]);
+  var totIng2 = erConsolidado.filter(function(c){ return c.codigo.startsWith('4'); }).reduce(function(s,c){ return s+c.saldo; },0);
+  var totCG   = erConsolidado.filter(function(c){ return c.codigo.startsWith('5') || c.codigo.startsWith('6'); }).reduce(function(s,c){ return s+c.saldo; },0);
+  var utilC   = totIng2 - totCG;
+  html += '<div class="rpt-total" style="background:' + (utilC>=0?'rgba(5,150,105,.12)':'rgba(220,38,38,.1)') + '"><span>' + (utilC>=0?'UTILIDAD':'PÉRDIDA') + ' CONSOLIDADA</span><span style="color:' + (utilC>=0?'#6ee7b7':'#fca5a5') + '">' + mxn(Math.abs(utilC)) + '</span></div>';
+  html += '</div>';
 
   out.innerHTML = html;
   document.getElementById('btnImprimirReporte').style.display = '';
