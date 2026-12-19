@@ -378,6 +378,11 @@
       </div>
     </div>
 
+    <!-- Botón cambiar empresa -->
+    <button id="btnCambiarEmpresa" onclick="pedirConfirmCambio()" style="display:none;margin:4px 10px 2px;width:calc(100% - 20px);padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;text-align:left;transition:background .12s" onmouseenter="this.style.background='rgba(255,255,255,.06)'" onmouseleave="this.style.background='transparent'">
+      &#8645; Cambiar empresa
+    </button>
+
     <div class="sidebar-label" style="margin-top:8px">Navegaci&oacute;n</div>
     <div class="tab" data-tab="empresas"><span class="tab-icon">&#127970;</span> Empresas</div>
     <div class="tab active" data-tab="xml"><span class="tab-icon">&#128194;</span> XML / CFDIs</div>
@@ -957,6 +962,38 @@
   </main>
   </div><!-- /app-body -->
 
+  <!-- ══ MODAL SELECTOR DE EMPRESA (startup) ══ -->
+  <div id="modalSelectorEmpresa" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10000;align-items:center;justify-content:center;padding:20px">
+    <div style="background:var(--panel);border-radius:16px;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.5)">
+      <!-- Header -->
+      <div style="padding:28px 28px 16px;text-align:center;border-bottom:1px solid var(--border)">
+        <div style="font-size:28px;margin-bottom:10px">&#127968;</div>
+        <div style="font-size:17px;font-weight:800;color:var(--text)">SIF &mdash; Contabilidad</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px">&#191;Con qu&eacute; empresa vas a trabajar hoy?</div>
+      </div>
+      <!-- Lista de empresas -->
+      <div id="selectorEmpCards" style="padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+      <!-- Footer -->
+      <div style="padding:14px 28px;border-top:1px solid var(--border);text-align:center">
+        <span style="font-size:11px;color:var(--muted)">Podr&aacute;s cambiar de empresa en cualquier momento desde el panel izquierdo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL CONFIRMACIÓN CAMBIO DE EMPRESA ══ -->
+  <div id="modalConfirmCambio" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;align-items:center;justify-content:center;padding:20px">
+    <div style="background:var(--panel);border-radius:14px;width:100%;max-width:400px;padding:28px;box-shadow:0 16px 48px rgba(0,0,0,.4)">
+      <div style="font-size:24px;text-align:center;margin-bottom:12px">&#9888;&#65039;</div>
+      <div style="font-size:15px;font-weight:700;text-align:center;margin-bottom:8px">&#191;Cambiar de empresa?</div>
+      <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:6px" id="confCambioTexto">Aseg&uacute;rate de haber guardado cualquier cambio antes de continuar.</div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:22px">Los datos no guardados podr&iacute;an perderse.</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button onclick="cerrarConfirmCambio()" style="padding:9px 24px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-weight:600;font-size:13px;cursor:pointer">Cancelar</button>
+        <button onclick="abrirSelectorEmpresa()" style="padding:9px 24px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer">S&iacute;, cambiar empresa</button>
+      </div>
+    </div>
+  </div>
+
   <div class="version-footer">
     SIF-Contabilidad <span id="versionLabel">v2026.08.12.1</span> · MI Global
   </div>
@@ -970,7 +1007,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.11';
+const APP_VERSION = '2026.12.18.12';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1924,6 +1961,17 @@ async function bootstrapAuth() {
     applyI18n();
     aplicarRBAC();
     initReportSelects();
+
+    // Intentar restaurar empresa de sesión anterior
+    try {
+      var lastEmpId = parseInt(localStorage.getItem('sif_cont_emp') || '0');
+      if (lastEmpId) {
+        var empR = await sb.from('cont_empresas').select('id,codigo,nombre_corto,nombre_fiscal,rfc,regimen_fiscal,giro').eq('id', lastEmpId).eq('activa', true).maybeSingle();
+        if (!empR.error && empR.data) { setEmpresaActiva(empR.data); return; }
+      }
+    } catch(e3) {}
+    // Si no hay empresa previa → mostrar selector
+    setTimeout(abrirSelectorEmpresa, 300);
 
     console.log('%c SIF-Contabilidad v' + APP_VERSION + ' | ' + username + ' | ' + currentUserRol + ' ',
       'background:#002855;color:#fff;padding:4px 8px;border-radius:4px;');
@@ -2887,6 +2935,9 @@ function setEmpresaActiva(emp) {
       regDiv.querySelector('span').style.color = clr.label;
     } else { regDiv.style.display = 'none'; }
   }
+  // Muestra/oculta botón cambiar empresa en sidebar
+  var btnCambiar = document.getElementById('btnCambiarEmpresa');
+  if (btnCambiar) btnCambiar.style.display = emp ? 'block' : 'none';
   // Actualiza banner de empresa activa en el tab Empresas
   var empBannerTxt = document.getElementById('empActivaBanner');
   if (empBannerTxt) {
@@ -3180,6 +3231,84 @@ async function checkForUpdates() {
 }
 
 setInterval(checkForUpdates, 5 * 60 * 1000); // cada 5 min
+
+// ==================== SELECTOR DE EMPRESA (startup + cambio) ====================
+
+window.abrirSelectorEmpresa = async function abrirSelectorEmpresa() {
+  cerrarConfirmCambio();
+  var modal = document.getElementById('modalSelectorEmpresa');
+  var cards = document.getElementById('selectorEmpCards');
+  if (!modal || !cards) return;
+  cards.innerHTML = '<p style="color:var(--muted);font-size:12px;text-align:center;grid-column:1/-1;padding:20px">Cargando empresas...</p>';
+  modal.style.display = 'flex';
+
+  var res = await sb.from('cont_empresas')
+    .select('id,nombre_corto,nombre_fiscal,rfc,regimen_fiscal,activa')
+    .eq('activa', true)
+    .order('id');
+  if (res.error || !res.data || !res.data.length) {
+    cards.innerHTML = '<p style="color:var(--muted);font-size:12px;text-align:center;grid-column:1/-1">Sin empresas activas.</p>';
+    return;
+  }
+
+  var html = '';
+  res.data.forEach(function(e) {
+    var clr = EMPRESA_COLORS[e.id] || DEFAULT_COLOR;
+    var esActual = empresaActiva && empresaActiva.id === e.id;
+    var ringStyle = esActual ? ';box-shadow:0 0 0 3px ' + clr.border : '';
+    html += '<div onclick="seleccionarEmpresaModal(' + e.id + ')" style="border:2px solid ' + (esActual ? clr.border : 'var(--border)') + ';border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .12s,box-shadow .12s' + ringStyle + '" onmouseenter="this.style.transform=\'translateY(-2px)\'" onmouseleave="this.style.transform=\'\'">'+
+      '<div style="background:' + clr.bg + ';padding:16px 14px;display:flex;align-items:center;gap:10px">'+
+        '<div style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0">' + (e.nombre_corto||'?').substring(0,2).toUpperCase() + '</div>'+
+        '<div>'+
+          '<div style="font-size:13px;font-weight:800;color:#fff">' + (e.nombre_corto||'—') + '</div>'+
+          '<div style="font-size:10px;color:rgba(255,255,255,.65);font-family:monospace">' + (e.rfc||'') + '</div>'+
+        '</div>'+
+        (esActual ? '<span style="margin-left:auto;font-size:10px;background:rgba(255,255,255,.2);color:#fff;padding:2px 8px;border-radius:6px">Actual</span>' : '')+
+      '</div>'+
+      '<div style="padding:10px 14px;background:var(--bg2);font-size:11px;color:var(--muted)">' + (e.regimen_fiscal||'—') + '</div>'+
+    '</div>';
+  });
+  cards.innerHTML = html;
+};
+
+window.seleccionarEmpresaModal = async function seleccionarEmpresaModal(empId) {
+  var modal = document.getElementById('modalSelectorEmpresa');
+  if (modal) modal.style.display = 'none';
+  // Cargar datos completos de la empresa
+  var r = await sb.from('cont_empresas')
+    .select('id,codigo,nombre_corto,nombre_fiscal,rfc,regimen_fiscal,giro')
+    .eq('id', empId).single();
+  if (r.error || !r.data) { alert('Error al cargar empresa'); return; }
+  setEmpresaActiva(r.data);
+  // Guardar en localStorage para próxima visita
+  try { localStorage.setItem('sif_cont_emp', empId); } catch(e2){}
+  // Ir al primer tab útil (XML/CFDIs)
+  var xmlTab = document.querySelector('[data-tab=xml]');
+  if (xmlTab) xmlTab.click();
+};
+
+window.pedirConfirmCambio = function pedirConfirmCambio() {
+  var modal = document.getElementById('modalConfirmCambio');
+  if (!modal) return;
+  var txt = document.getElementById('confCambioTexto');
+  if (txt && empresaActiva) {
+    txt.innerHTML = 'Empresa activa: <strong>' + empresaActiva.nombre_corto + '</strong>. Aseg&uacute;rate de haber guardado cualquier cambio antes de continuar.';
+  }
+  modal.style.display = 'flex';
+};
+
+function cerrarConfirmCambio() {
+  var modal = document.getElementById('modalConfirmCambio');
+  if (modal) modal.style.display = 'none';
+}
+
+// Cierra selector si click fuera
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('modalSelectorEmpresa');
+  if (modal && e.target === modal) modal.style.display = 'none';
+  var conf = document.getElementById('modalConfirmCambio');
+  if (conf && e.target === conf) cerrarConfirmCambio();
+});
 
 // ==================== Init ====================
 bootstrapAuth();
