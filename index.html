@@ -82,60 +82,79 @@
     min-height: calc(100vh - 60px);
   }
   .sidebar {
-    width: 210px;
+    width: 214px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, var(--brand) 0%, #003580 100%);
+    background: #0d1424;
     display: flex;
     flex-direction: column;
-    padding: 20px 0 20px;
-    gap: 4px;
-    box-shadow: 2px 0 12px rgba(0,30,80,.18);
+    box-shadow: 2px 0 16px rgba(0,0,0,.35);
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
+    overflow: hidden;
+    border-right: 1px solid rgba(255,255,255,.06);
   }
+  .sidebar-scroll { flex: 1; overflow-y: auto; padding-bottom: 4px; }
+  .sidebar-scroll::-webkit-scrollbar { width: 3px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: #1e2d4a; border-radius: 2px; }
   .sidebar-label {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    color: rgba(255,255,255,.35);
+    color: #334155;
     text-transform: uppercase;
     letter-spacing: .08em;
-    padding: 14px 20px 6px;
-  }
-  .tab {
-    position: relative;
+    padding: 10px 14px 5px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 11px 20px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255,255,255,.65);
-    border-radius: 0;
+    gap: 6px;
+  }
+  .sidebar-label::after { content: ''; flex: 1; height: 1px; background: #1a2235; }
+  /* 3D nav tab */
+  .tab {
+    margin: 3px 10px;
+    border-radius: 9px;
+    padding: 0;
     border: none;
-    border-left: 3px solid transparent;
     background: transparent;
-    transition: all .15s ease;
-    white-space: nowrap;
+    cursor: pointer;
+    display: block;
+    width: calc(100% - 20px);
+    text-align: left;
     user-select: none;
   }
-  .tab .tab-icon { font-size: 16px; flex-shrink: 0; opacity: .8; }
-  .tab:hover {
-    color: #fff;
-    background: rgba(255,255,255,.08);
-    border-left-color: rgba(255,255,255,.3);
+  .tab-inner {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: linear-gradient(180deg,#162040 0%,#111830 100%);
+    border: 1px solid #1e2d4a;
+    border-top-color: #243356;
+    box-shadow: 0 2px 4px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.04) inset;
+    transition: transform .12s, box-shadow .12s, background .12s;
   }
-  .tab.active {
-    color: #fff;
-    font-weight: 700;
-    background: rgba(255,255,255,.12);
-    border-left-color: #60a5fa;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(0,0,0,.08);
-  }
-  .tab.active .tab-icon { opacity: 1; }
-  html[data-theme="dark"] .sidebar { background: linear-gradient(180deg,#0d1830 0%,#0a1225 100%); }
+  .tab-icon { font-size: 15px; color: #4b6a9a; flex-shrink: 0; width: 16px; text-align: center; transition: color .12s; }
+  .tab-lbl  { font-size: 12px; color: #8fa8c8; font-weight: 500; flex: 1; transition: color .12s; }
+  .tab:hover .tab-inner { background: linear-gradient(180deg,#1c2d52 0%,#162440 100%); border-color: #263450; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.06) inset; }
+  .tab.active .tab-inner { background: linear-gradient(180deg,#1e3a7a 0%,#162e68 100%); border-color: #2563eb; border-top-color: #3b82f6; box-shadow: 0 2px 8px rgba(37,99,235,.4), 0 1px 0 rgba(255,255,255,.08) inset; }
+  .tab.active .tab-icon { color: #60a5ff; }
+  .tab.active .tab-lbl  { color: #93c5fd; font-weight: 700; }
+  /* Grupo footer horizontal */
+  .grp-footer { flex-shrink: 0; border-top: 1px solid #1a2235; padding: 10px; background: rgba(0,0,0,.2); }
+  .grp-footer-label { font-size: 9px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+  .grp-footer-label::before,.grp-footer-label::after { content: ''; flex: 1; height: 1px; background: #1a2235; }
+  .grp-row { display: flex; gap: 7px; }
+  .grp-btn { flex: 1; padding: 0; border: none; background: transparent; cursor: pointer; border-radius: 8px; }
+  .grp-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 6px; border-radius: 8px; background: linear-gradient(180deg,#1a1535 0%,#130f28 100%); border: 1px solid #2d1f5e; border-top-color: #3d2b7a; box-shadow: 0 2px 4px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.04) inset; transition: transform .12s, box-shadow .12s; }
+  .grp-btn:hover .grp-inner { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+  .grp-btn.active .grp-inner { background: linear-gradient(180deg,#2e1f70 0%,#231759 100%); border-color: #5b21b6; border-top-color: #7c3aed; box-shadow: 0 2px 10px rgba(109,40,217,.45), 0 1px 0 rgba(255,255,255,.08) inset; }
+  .grp-ic  { font-size: 15px; color: #5b2d9a; }
+  .grp-lbl { font-size: 10px; color: #7c5cbf; font-weight: 600; }
+  .grp-badge { font-size: 8px; background: rgba(129,140,248,.12); color: #818cf8; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+  .grp-btn.active .grp-ic  { color: #a78bfa; }
+  .grp-btn.active .grp-lbl { color: #c4b5fd; }
+  html[data-theme="dark"] .sidebar { background: #0d1424; }
 
   /* Content */
   main { flex: 1; padding: 28px; overflow-y: auto; min-width: 0; }
@@ -342,64 +361,87 @@
   <div class="app-body">
   <nav class="sidebar">
 
-    <!-- ── Empresa activa ── -->
-    <div id="empresaBanner" style="
-      margin:14px 12px 6px;
-      background:rgba(255,255,255,.07);
-      border:1px solid rgba(255,255,255,.12);
-      border-radius:12px;
-      padding:12px 14px;
+    <!-- ── Banner empresa activa (Opción B: el banner es el botón de cambio) ── -->
+    <div id="empresaBanner" onclick="empresaActiva ? pedirConfirmCambio() : abrirSelectorEmpresa()" title="Cambiar empresa" style="
+      margin:12px 10px 8px;
+      background:rgba(255,255,255,.05);
+      border:1.5px dashed #334155;
+      border-radius:11px;
+      padding:12px 13px;
       cursor:pointer;
-      transition:background .15s;
+      transition:opacity .15s;
       position:relative;
       overflow:hidden;
-    " onclick="document.querySelector('[data-tab=empresas]').click()" title="Cambiar empresa">
-      <!-- shimmer line top -->
-      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)"></div>
-      <!-- avatar -->
+    " onmouseenter="this.style.opacity='.85'" onmouseleave="this.style.opacity='1'">
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)"></div>
       <div style="display:flex;align-items:center;gap:10px">
-        <div id="empAvatar" style="
-          width:38px;height:38px;border-radius:10px;
-          background:linear-gradient(135deg,#1d4ed8,#3b82f6);
-          display:flex;align-items:center;justify-content:center;
-          font-size:16px;font-weight:800;color:#fff;
-          flex-shrink:0;letter-spacing:-.5px;
-          box-shadow:0 2px 8px rgba(0,0,0,.35);
-        ">?</div>
+        <div id="empAvatar" style="width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:rgba(255,255,255,.4);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.3)">?</div>
         <div style="min-width:0;flex:1">
-          <div id="empBannerNombre" style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sin empresa</div>
-          <div id="empBannerRfc" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;font-family:monospace">— Selecciona una empresa</div>
+          <div id="empBannerNombre" style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sin empresa</div>
+          <div id="empBannerRfc" style="font-size:9px;color:rgba(255,255,255,.3);margin-top:1px;font-family:monospace">— Toca para seleccionar</div>
         </div>
-        <div style="color:rgba(255,255,255,.3);font-size:12px;flex-shrink:0">&#8250;</div>
+        <i class="ti ti-arrows-exchange" style="font-size:14px;color:rgba(255,255,255,.25);flex-shrink:0" aria-hidden="true"></i>
       </div>
-      <!-- badge regimen -->
-      <div id="empBannerRegimen" style="margin-top:8px;display:none">
-        <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px"></span>
+      <div id="empBannerRegimen" style="margin-top:7px;display:none">
+        <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.08);padding:2px 7px;border-radius:5px"></span>
       </div>
     </div>
 
-    <!-- Botón cambiar empresa -->
-    <button id="btnCambiarEmpresa" onclick="pedirConfirmCambio()" style="display:none;margin:4px 10px 2px;width:calc(100% - 20px);padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;text-align:left;transition:background .12s" onmouseenter="this.style.background='rgba(255,255,255,.06)'" onmouseleave="this.style.background='transparent'">
-      &#8645; Cambiar empresa
-    </button>
+    <!-- ── Nav scrollable ── -->
+    <div class="sidebar-scroll">
+      <div class="sidebar-label">Empresa activa</div>
 
-    <div class="sidebar-label" style="margin-top:8px">Navegaci&oacute;n</div>
-    <div class="tab" data-tab="empresas"><span class="tab-icon">&#127970;</span> Empresas</div>
-    <div class="tab active" data-tab="xml"><span class="tab-icon">&#128194;</span> XML / CFDIs</div>
-    <div class="tab" data-tab="polizas"><span class="tab-icon">&#128221;</span> P&oacute;lizas</div>
-    <div class="tab" data-tab="periodos"><span class="tab-icon">&#128197;</span> Periodos</div>
-    <div class="sidebar-label" style="margin-top:8px">SAT</div>
-    <div class="tab" data-tab="sat"><span class="tab-icon">&#128228;</span> Contabilidad-e</div>
-    <div class="tab" data-tab="auxiliar"><span class="tab-icon">&#128202;</span> Auxiliar</div>
-    <div class="tab" data-tab="reportes"><span class="tab-icon">&#128196;</span> Reportes</div>
-    <div class="tab" data-tab="presupuesto"><span class="tab-icon">&#128181;</span> Presupuesto</div>
-    <div class="tab" data-tab="conciliacion"><span class="tab-icon">&#127968;</span> Conciliaci&oacute;n</div>
-    <div class="tab" data-tab="grupo"><span class="tab-icon">&#127758;</span> Grupo</div>
-    <div class="tab" data-tab="cierre"><span class="tab-icon">&#128274;</span> Cierre</div>
+      <div class="tab" data-tab="xml">
+        <div class="tab-inner"><span class="tab-icon ti ti-files" aria-hidden="true"></span><span class="tab-lbl">XML / CFDIs</span></div>
+      </div>
+      <div class="tab" data-tab="polizas">
+        <div class="tab-inner"><span class="tab-icon ti ti-file-text" aria-hidden="true"></span><span class="tab-lbl">P&oacute;lizas</span></div>
+      </div>
+      <div class="tab" data-tab="periodos">
+        <div class="tab-inner"><span class="tab-icon ti ti-calendar" aria-hidden="true"></span><span class="tab-lbl">Periodos</span></div>
+      </div>
+      <div class="tab" data-tab="sat">
+        <div class="tab-inner"><span class="tab-icon ti ti-send" aria-hidden="true"></span><span class="tab-lbl">SAT / Contabilidad-e</span></div>
+      </div>
+      <div class="tab" data-tab="auxiliar">
+        <div class="tab-inner"><span class="tab-icon ti ti-chart-bar" aria-hidden="true"></span><span class="tab-lbl">Auxiliar</span></div>
+      </div>
+      <div class="tab" data-tab="reportes">
+        <div class="tab-inner"><span class="tab-icon ti ti-report" aria-hidden="true"></span><span class="tab-lbl">Reportes</span></div>
+      </div>
+      <div class="tab" data-tab="presupuesto">
+        <div class="tab-inner"><span class="tab-icon ti ti-coin" aria-hidden="true"></span><span class="tab-lbl">Presupuesto</span></div>
+      </div>
+      <div class="tab" data-tab="conciliacion">
+        <div class="tab-inner"><span class="tab-icon ti ti-building-bank" aria-hidden="true"></span><span class="tab-lbl">Conciliaci&oacute;n</span></div>
+      </div>
+      <div class="tab" data-tab="cierre">
+        <div class="tab-inner"><span class="tab-icon ti ti-lock" aria-hidden="true"></span><span class="tab-lbl">Cierre</span></div>
+      </div>
+      <div class="tab" data-tab="empresas">
+        <div class="tab-inner"><span class="tab-icon ti ti-building" aria-hidden="true"></span><span class="tab-lbl">Empresas</span></div>
+      </div>
+    </div>
 
-    <!-- ── Pie del sidebar ── -->
-    <div style="margin-top:auto;padding:16px 14px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:20px">
-      <div style="font-size:9px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.06em;text-align:center">SIF &middot; General Ledger</div>
+    <!-- ── Footer horizontal: Grupo ── -->
+    <div class="grp-footer">
+      <div class="grp-footer-label">Grupo</div>
+      <div class="grp-row">
+        <button class="grp-btn" id="grp-btn-grupo" data-tab="grupo" onclick="switchGrpTab('grupo',this)">
+          <div class="grp-inner">
+            <i class="ti ti-world grp-ic" aria-hidden="true"></i>
+            <span class="grp-lbl">Dashboard</span>
+            <span class="grp-badge">&times;6</span>
+          </div>
+        </button>
+        <button class="grp-btn" id="grp-btn-consolidado" data-tab="consolidado" onclick="switchGrpTab('consolidado',this)">
+          <div class="grp-inner">
+            <i class="ti ti-layers-subtract grp-ic" aria-hidden="true"></i>
+            <span class="grp-lbl">Consolidado</span>
+            <span class="grp-badge">&times;6</span>
+          </div>
+        </button>
+      </div>
     </div>
 
   </nav>
@@ -829,6 +871,42 @@
       </div>
     </div>
 
+    <!-- ══ TAB: CONSOLIDADO (Grupo) ══ -->
+    <div class="view" data-view="consolidado">
+      <div class="card">
+        <div style="margin-bottom:16px">
+          <div style="font-size:14px;font-weight:700">&#127914; Consolidado &mdash; Grupo MI Global</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Balance General + Estado de Resultados &middot; Suma de las 6 empresas &middot; Sin eliminaciones intercompa&ntilde;&iacute;a</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Mes corte</label><br>
+            <select id="consRptMes" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="1">01 Enero</option><option value="2">02 Febrero</option><option value="3">03 Marzo</option>
+              <option value="4">04 Abril</option><option value="5">05 Mayo</option><option value="6">06 Junio</option>
+              <option value="7">07 Julio</option><option value="8">08 Agosto</option><option value="9">09 Septiembre</option>
+              <option value="10">10 Octubre</option><option value="11">11 Noviembre</option><option value="12">12 Diciembre</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">Ejercicio</label><br>
+            <input type="number" id="consRptAnio" value="2027" min="2020" max="2035" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted)">ER acumulado</label><br>
+            <select id="consRptAcum" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;margin-top:4px;background:var(--panel);color:var(--text)">
+              <option value="1">Ene &rarr; mes corte</option>
+              <option value="0">Solo mes</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button onclick="generarConsolidadoGrupo()" style="width:100%;padding:9px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer">&#9654; Generar</button>
+          </div>
+        </div>
+        <div id="consOutput"></div>
+      </div>
+    </div>
+
     <!-- ══ TAB: PRESUPUESTO ══ -->
     <div class="view" data-view="presupuesto">
       <div class="card">
@@ -1007,7 +1085,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.12';
+const APP_VERSION = '2026.12.18.13';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1131,25 +1209,43 @@ document.getElementById('btnLang').addEventListener('click', () => {
 });
 
 // ==================== Tab switching ====================
+function activateTab(target) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t.dataset.tab === target); });
+  document.querySelectorAll('.grp-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === target); });
+  _activeTabName = target;
+  if (target === 'xml')         initXmlTab();
+  if (target === 'polizas')     cargarEmpresasEnSelectores();
+  if (target === 'periodos')    cargarEmpresasEnPeriodos();
+  if (target === 'empresas')    cargarListaEmpresas();
+  if (target === 'sat')         cargarEmpresasEnSat();
+  if (target === 'conciliacion') cargarConciliacionUI();
+  if (target === 'grupo')       initDashboardGrupo();
+  if (target === 'reportes')    cargarEmpresasEnReportes();
+  if (target === 'presupuesto') cargarEmpresasEnPresupuesto();
+  if (target === 'auxiliar')    cargarEmpresasEnAuxiliar();
+  if (target === 'cierre')      cargarEmpresasEnCierre();
+}
+
 document.querySelectorAll('.tab').forEach(function(tab) {
-  tab.addEventListener('click', function() {
-    var target = tab.dataset.tab;
-    document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t === tab); });
-    document.querySelectorAll('.view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === target); });
-    _activeTabName = target;
-    if (target === 'xml') { initXmlTab(); }
-    if (target === 'polizas') { cargarEmpresasEnSelectores(); }
-    if (target === 'periodos') { cargarEmpresasEnPeriodos(); }
-    if (target === 'empresas') { cargarListaEmpresas(); }
-    if (target === 'sat')      { cargarEmpresasEnSat(); }
-    if (target === 'conciliacion'){ cargarConciliacionUI(); }
-    if (target === 'grupo')       { initDashboardGrupo(); }
-    if (target === 'reportes')    { cargarEmpresasEnReportes(); }
-    if (target === 'presupuesto') { cargarEmpresasEnPresupuesto(); }
-    if (target === 'auxiliar') { cargarEmpresasEnAuxiliar(); }
-    if (target === 'cierre')   { cargarEmpresasEnCierre(); }
-  });
+  tab.addEventListener('click', function() { activateTab(tab.dataset.tab); });
 });
+
+// Tabs del footer Grupo (Dashboard y Consolidado)
+function switchGrpTab(target, btn) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.grp-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === target); });
+  _activeTabName = target;
+  if (target === 'grupo')       initDashboardGrupo();
+  if (target === 'consolidado') generarConsolidadoAuto();
+}
+
+// Alias para compatibilidad con clicks en [data-tab=xxx] desde JS
+document.querySelector('[data-tab=xml]').classList.add('active');
+// Override del querySelector('[data-tab=x]').click() usado en varios sitios
+var _origQSClick = Element.prototype.click;
+window._tabClick = function(tabName) { activateTab(tabName); };
 
 // ==================== Portal return ====================
 function toggleTheme() {
@@ -2887,9 +2983,98 @@ function noEmpresaMsg() {
   return '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 20px;gap:14px;text-align:center">' +
     '<div style="width:54px;height:54px;border-radius:14px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.45">&#127968;</div>' +
     '<p style="font-size:13px;color:var(--muted);max-width:260px;line-height:1.5">Selecciona una empresa en el panel izquierdo para comenzar a trabajar</p>' +
-    '<button onclick="document.querySelector(\'[data-tab=empresas]\').click()" style="padding:7px 18px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer">&#8599; Ir a Empresas</button>' +
+    '<button onclick="abrirSelectorEmpresa()" style="padding:7px 18px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer">&#8599; Seleccionar empresa</button>' +
     '</div>';
 }
+
+function generarConsolidadoAuto() { /* no-op; usuario genera manualmente con el botón */ }
+
+window.generarConsolidadoGrupo = async function generarConsolidadoGrupo() {
+  var mes  = parseInt(document.getElementById('consRptMes').value);
+  var anio = parseInt(document.getElementById('consRptAnio').value);
+  var acum = document.getElementById('consRptAcum').value === '1';
+  // Reutiliza la función generarConsolidado() del Reportes tab pero escribe en consOutput
+  var mesStr  = String(mes).padStart(2,'0');
+  var fechaFin = anio + '-' + mesStr + '-' + new Date(anio, mes, 0).getDate();
+  var erIni    = acum ? (anio + '-01-01') : (anio + '-' + mesStr + '-01');
+  var out = document.getElementById('consOutput');
+  out.innerHTML = '<p style="color:var(--muted);font-size:13px">Generando consolidado del grupo...</p>';
+
+  var empRes = await sb.from('cont_empresas').select('id,nombre_corto').order('id');
+  if (empRes.error || !empRes.data || !empRes.data.length) { out.innerHTML = '<p style="color:var(--danger)">Sin empresas.</p>'; return; }
+  var empresas = empRes.data;
+
+  var bgQueries = empresas.map(function(e) { return sb.rpc('fn_saldos_cuentas', { p_empresa_id: e.id, p_fecha_ini: '1900-01-01', p_fecha_fin: fechaFin }); });
+  var erQueries = empresas.map(function(e) { return sb.rpc('fn_saldos_cuentas', { p_empresa_id: e.id, p_fecha_ini: erIni, p_fecha_fin: fechaFin }); });
+  var allRes = await Promise.all(bgQueries.concat(erQueries));
+  var bgResults = allRes.slice(0, empresas.length);
+  var erResults = allRes.slice(empresas.length);
+
+  function merge(results) {
+    var map = {};
+    results.forEach(function(res) {
+      (res.data || []).forEach(function(c) {
+        if (!map[c.codigo]) map[c.codigo] = { codigo: c.codigo, nombre: c.nombre, naturaleza: c.naturaleza, debe: 0, haber: 0 };
+        map[c.codigo].debe  += parseFloat(c.debe  || 0);
+        map[c.codigo].haber += parseFloat(c.haber || 0);
+      });
+    });
+    return Object.values(map).map(function(c) {
+      c.saldo = c.naturaleza === 'A' ? c.haber - c.debe : c.debe - c.haber;
+      return c;
+    }).filter(function(c){ return Math.abs(c.saldo) > 0.005; }).sort(function(a,b){ return a.codigo.localeCompare(b.codigo); });
+  }
+
+  var bgC = merge(bgResults), erC = merge(erResults);
+  var mxn = function(n){ var v=parseFloat(n||0); return (v<0?'(':'')+' $'+Math.abs(v).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0})+(v<0?')':''); };
+
+  function renderSec(cuentas, prefijos) {
+    var o = '';
+    prefijos.forEach(function(p) {
+      var items = cuentas.filter(function(c){ return c.codigo.startsWith(p.prefix); });
+      if (!items.length) return;
+      o += '<div style="font-size:10px;font-weight:700;color:var(--muted);padding:4px 8px;text-transform:uppercase">' + p.label + '</div>';
+      var tot = 0;
+      items.forEach(function(c) { tot += c.saldo; o += '<div style="display:flex;justify-content:space-between;padding:4px 8px;font-size:12px;border-radius:4px"><span style="font-family:monospace;color:var(--accent);font-size:10px;min-width:60px">' + c.codigo + '</span><span style="flex:1;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + c.nombre + '</span><span style="font-family:monospace;text-align:right;white-space:nowrap">' + mxn(c.saldo) + '</span></div>'; });
+      o += '<div style="display:flex;justify-content:space-between;padding:6px 8px;font-weight:700;font-size:12px;border-top:1px solid var(--border);margin-top:4px;background:var(--bg3);border-radius:4px"><span>Total ' + p.label + '</span><span>' + mxn(tot) + '</span></div>';
+    });
+    return o;
+  }
+
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var periodoLabel = acum ? 'Ene — ' + MESES[mes-1] + ' ' + anio : MESES[mes-1] + ' ' + anio;
+
+  var html = '<div style="text-align:center;padding:14px 0 10px;border-bottom:2px solid var(--border);margin-bottom:14px">';
+  html += '<div style="font-size:14px;font-weight:800">GRUPO MI GLOBAL &mdash; CONSOLIDADO</div>';
+  html += '<p style="font-size:11px;color:var(--muted);margin-top:4px">Periodo: ' + periodoLabel + ' &nbsp;|&nbsp; ' + empresas.length + ' empresas &nbsp;|&nbsp; Sin eliminaciones intercompañía</p></div>';
+
+  var totActivo = bgC.filter(function(c){ return c.codigo.startsWith('1'); }).reduce(function(s,c){ return s+c.saldo; }, 0);
+  var totPC = bgC.filter(function(c){ return c.codigo.startsWith('2') || c.codigo.startsWith('3'); }).reduce(function(s,c){ return s+c.saldo; }, 0);
+  var diff = Math.abs(totActivo - totPC);
+
+  html += '<h3 style="font-size:12px;font-weight:800;text-align:center;padding:6px 0;color:var(--text)">BALANCE GENERAL CONSOLIDADO</h3>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">';
+  html += '<div><div style="font-size:11px;font-weight:800;color:var(--accent);padding:6px 0 4px;border-bottom:1px solid var(--border);margin-bottom:4px">ACTIVO</div>';
+  html += renderSec(bgC.filter(function(c){ return c.codigo.startsWith('1'); }),[{prefix:'11',label:'Circulante'},{prefix:'12',label:'Fijo'},{prefix:'1',label:'Otro'}]);
+  html += '<div style="display:flex;justify-content:space-between;padding:8px;font-weight:800;font-size:12px;border-top:2px solid var(--border);margin-top:6px;background:rgba(99,102,241,.1);border-radius:6px"><span>TOTAL ACTIVO</span><span>' + mxn(totActivo) + '</span></div></div>';
+  html += '<div><div style="font-size:11px;font-weight:800;color:var(--accent);padding:6px 0 4px;border-bottom:1px solid var(--border);margin-bottom:4px">PASIVO + CAPITAL</div>';
+  html += renderSec(bgC.filter(function(c){ return c.codigo.startsWith('2')||c.codigo.startsWith('3'); }),[{prefix:'21',label:'Pasivo CP'},{prefix:'22',label:'Pasivo LP'},{prefix:'3',label:'Capital'}]);
+  html += '<div style="display:flex;justify-content:space-between;padding:8px;font-weight:800;font-size:12px;border-top:2px solid var(--border);margin-top:6px;background:rgba(99,102,241,.1);border-radius:6px"><span>PASIVO+CAPITAL</span><span>' + mxn(totPC) + '</span></div>';
+  html += '<div style="text-align:center;padding:7px;margin-top:6px;border-radius:6px;font-size:11px;background:' + (diff<1?'rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.3);color:#6ee7b7':'rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:#fca5a5') + '">' + (diff<1?'✓ Cuadra':'⚠ Dif. ' + mxn(diff)) + '</div></div></div>';
+
+  var totIng = erC.filter(function(c){ return c.codigo.startsWith('4'); }).reduce(function(s,c){ return s+c.saldo; },0);
+  var totCG  = erC.filter(function(c){ return c.codigo.startsWith('5')||c.codigo.startsWith('6'); }).reduce(function(s,c){ return s+c.saldo; },0);
+  var utilC  = totIng - totCG;
+
+  html += '<hr style="border:none;border-top:1px solid var(--border);margin:16px 0">';
+  html += '<h3 style="font-size:12px;font-weight:800;text-align:center;padding:6px 0;color:var(--text)">ESTADO DE RESULTADOS CONSOLIDADO</h3>';
+  html += renderSec(erC.filter(function(c){ return c.codigo.startsWith('4'); }),[{prefix:'4',label:'Ingresos'}]);
+  html += renderSec(erC.filter(function(c){ return c.codigo.startsWith('5'); }),[{prefix:'5',label:'Costos'}]);
+  html += renderSec(erC.filter(function(c){ return c.codigo.startsWith('6'); }),[{prefix:'6',label:'Gastos'}]);
+  html += '<div style="display:flex;justify-content:space-between;padding:10px;font-weight:800;font-size:13px;border-top:2px solid var(--border);margin-top:8px;border-radius:6px;background:' + (utilC>=0?'rgba(5,150,105,.12)':'rgba(220,38,38,.1)') + '"><span>' + (utilC>=0?'UTILIDAD':'PÉRDIDA') + ' CONSOLIDADA</span><span style="color:' + (utilC>=0?'#6ee7b7':'#fca5a5') + '">' + mxn(Math.abs(utilC)) + '</span></div>';
+
+  out.innerHTML = html;
+};
 
 var _activeTabName = 'xml';
 
@@ -2914,19 +3099,19 @@ function setEmpresaActiva(emp) {
   var regDiv  = document.getElementById('empBannerRegimen');
   var banner  = document.getElementById('empresaBanner');
   if (!emp) {
-    if (nombre)  nombre.textContent  = 'Sin empresa';
-    if (rfc)     rfc.textContent     = '— Selecciona una empresa';
-    if (avatar)  { avatar.textContent = '?'; avatar.style.background = DEFAULT_COLOR.bg; }
-    if (banner)  banner.style.borderColor = 'rgba(255,255,255,.12)';
+    if (nombre)  { nombre.textContent = 'Sin empresa'; nombre.style.color = 'rgba(255,255,255,.5)'; nombre.style.fontWeight = '400'; }
+    if (rfc)     { rfc.textContent = '— Toca para seleccionar'; rfc.style.color = 'rgba(255,255,255,.3)'; }
+    if (avatar)  { avatar.textContent = '?'; avatar.style.background = 'rgba(255,255,255,.08)'; avatar.style.color = 'rgba(255,255,255,.4)'; }
+    if (banner)  { banner.style.background = 'rgba(255,255,255,.05)'; banner.style.border = '1.5px dashed #334155'; }
     if (regDiv)  regDiv.style.display = 'none';
     return;
   }
   var clr = EMPRESA_COLORS[emp.id] || DEFAULT_COLOR;
   var initiales = (emp.nombre_corto || emp.codigo || '?').substring(0,2).toUpperCase();
-  if (nombre)  nombre.textContent  = emp.nombre_corto || emp.codigo || '—';
-  if (rfc)     rfc.textContent     = emp.rfc || '—';
-  if (avatar)  { avatar.textContent = initiales; avatar.style.background = clr.bg; }
-  if (banner)  banner.style.borderColor = clr.border + '55';
+  if (nombre)  { nombre.textContent = emp.nombre_corto || emp.codigo || '—'; nombre.style.color = '#fff'; nombre.style.fontWeight = '700'; }
+  if (rfc)     { rfc.textContent = (emp.rfc || '—') + '  ·  toca para cambiar'; rfc.style.color = 'rgba(255,255,255,.45)'; }
+  if (avatar)  { avatar.textContent = initiales; avatar.style.background = clr.bg; avatar.style.color = '#fff'; }
+  if (banner)  { banner.style.background = clr.bg; banner.style.border = '1.5px solid ' + clr.border; }
   if (regDiv) {
     var reg = REGIMEN_LABELS[emp.regimen_fiscal] || emp.giro || emp.regimen_fiscal || '';
     if (reg) {
@@ -2935,9 +3120,7 @@ function setEmpresaActiva(emp) {
       regDiv.querySelector('span').style.color = clr.label;
     } else { regDiv.style.display = 'none'; }
   }
-  // Muestra/oculta botón cambiar empresa en sidebar
-  var btnCambiar = document.getElementById('btnCambiarEmpresa');
-  if (btnCambiar) btnCambiar.style.display = emp ? 'block' : 'none';
+  // Actualiza estilo del banner según empresa activa / sin empresa
   // Actualiza banner de empresa activa en el tab Empresas
   var empBannerTxt = document.getElementById('empActivaBanner');
   if (empBannerTxt) {
