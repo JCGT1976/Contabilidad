@@ -141,19 +141,20 @@
   .tab.active .tab-icon { color: #60a5ff; }
   .tab.active .tab-lbl  { color: #93c5fd; font-weight: 700; }
   /* Grupo footer horizontal */
-  .grp-footer { flex-shrink: 0; border-top: 1px solid #1a2235; padding: 10px; background: rgba(0,0,0,.2); }
-  .grp-footer-label { font-size: 9px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
-  .grp-footer-label::before,.grp-footer-label::after { content: ''; flex: 1; height: 1px; background: #1a2235; }
-  .grp-row { display: flex; gap: 7px; }
+  .grp-footer { padding: 0 0 6px; }
+  .grp-footer-label { font-size: 9.5px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .08em; padding: 10px 14px 5px; display: flex; align-items: center; gap: 6px; }
+  .grp-footer-label::after { content: ''; flex: 1; height: 1px; background: #1a2235; }
+  .grp-row { display: flex; gap: 7px; padding: 0 10px; }
   .grp-btn { flex: 1; padding: 0; border: none; background: transparent; cursor: pointer; border-radius: 8px; }
-  .grp-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 6px; border-radius: 8px; background: linear-gradient(180deg,#1a1535 0%,#130f28 100%); border: 1px solid #2d1f5e; border-top-color: #3d2b7a; box-shadow: 0 2px 4px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.04) inset; transition: transform .12s, box-shadow .12s; }
-  .grp-btn:hover .grp-inner { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,.5); }
-  .grp-btn.active .grp-inner { background: linear-gradient(180deg,#2e1f70 0%,#231759 100%); border-color: #5b21b6; border-top-color: #7c3aed; box-shadow: 0 2px 10px rgba(109,40,217,.45), 0 1px 0 rgba(255,255,255,.08) inset; }
-  .grp-ic  { font-size: 15px; color: #5b2d9a; }
-  .grp-lbl { font-size: 10px; color: #7c5cbf; font-weight: 600; }
-  .grp-badge { font-size: 8px; background: rgba(129,140,248,.12); color: #818cf8; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
-  .grp-btn.active .grp-ic  { color: #a78bfa; }
-  .grp-btn.active .grp-lbl { color: #c4b5fd; }
+  .grp-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 6px; border-radius: 8px; background: #fff; border: 1.5px solid #3b82f6; box-shadow: 0 2px 6px rgba(59,130,246,.2), 0 1px 0 rgba(255,255,255,.8) inset; transition: transform .12s, box-shadow .12s; }
+  .grp-btn:hover .grp-inner { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(59,130,246,.3); }
+  .grp-btn.active .grp-inner { background: #2563eb; border-color: #1d4ed8; box-shadow: 0 2px 10px rgba(37,99,235,.5); }
+  .grp-ic  { font-size: 15px; color: #2563eb; }
+  .grp-lbl { font-size: 10px; color: #2563eb; font-weight: 700; }
+  .grp-badge { font-size: 8px; background: rgba(37,99,235,.1); color: #2563eb; padding: 1px 5px; border-radius: 3px; font-weight: 700; border: 0.5px solid rgba(37,99,235,.3); }
+  .grp-btn.active .grp-ic  { color: #fff; }
+  .grp-btn.active .grp-lbl { color: #fff; }
+  .grp-btn.active .grp-badge { background: rgba(255,255,255,.2); color: #fff; border-color: rgba(255,255,255,.4); }
   html[data-theme="dark"] .sidebar { background: #0d1424; }
 
   /* Content */
@@ -421,27 +422,33 @@
       <div class="tab" data-tab="empresas">
         <div class="tab-inner"><span class="tab-icon ti ti-building" aria-hidden="true"></span><span class="tab-lbl">Empresas</span></div>
       </div>
-    </div>
 
-    <!-- ── Footer horizontal: Grupo ── -->
-    <div class="grp-footer">
-      <div class="grp-footer-label">Grupo</div>
-      <div class="grp-row">
-        <button class="grp-btn" id="grp-btn-grupo" data-tab="grupo" onclick="switchGrpTab('grupo',this)">
-          <div class="grp-inner">
-            <i class="ti ti-world grp-ic" aria-hidden="true"></i>
-            <span class="grp-lbl">Dashboard</span>
-            <span class="grp-badge">&times;6</span>
-          </div>
-        </button>
-        <button class="grp-btn" id="grp-btn-consolidado" data-tab="consolidado" onclick="switchGrpTab('consolidado',this)">
-          <div class="grp-inner">
-            <i class="ti ti-layers-subtract grp-ic" aria-hidden="true"></i>
-            <span class="grp-lbl">Consolidado</span>
-            <span class="grp-badge">&times;6</span>
-          </div>
-        </button>
+      <!-- ── Grupo: horizontal dentro del scroll ── -->
+      <div class="grp-footer">
+        <div class="grp-footer-label">Grupo</div>
+        <div class="grp-row">
+          <button class="grp-btn" id="grp-btn-grupo" data-tab="grupo" onclick="switchGrpTab('grupo',this)">
+            <div class="grp-inner">
+              <i class="ti ti-world grp-ic" aria-hidden="true"></i>
+              <span class="grp-lbl">Dashboard</span>
+              <span class="grp-badge">&times;6</span>
+            </div>
+          </button>
+          <button class="grp-btn" id="grp-btn-consolidado" data-tab="consolidado" onclick="switchGrpTab('consolidado',this)">
+            <div class="grp-inner">
+              <i class="ti ti-layers-subtract grp-ic" aria-hidden="true"></i>
+              <span class="grp-lbl">Consolidado</span>
+              <span class="grp-badge">&times;6</span>
+            </div>
+          </button>
+        </div>
       </div>
+
+    </div><!-- /sidebar-scroll -->
+
+    <!-- Footer minimal -->
+    <div style="padding:8px 14px 10px;border-top:1px solid #1a2235">
+      <div style="font-size:9px;color:#1e3a5f;text-transform:uppercase;letter-spacing:.06em;text-align:center">SIF &middot; General Ledger</div>
     </div>
 
   </nav>
@@ -1085,7 +1092,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.13';
+const APP_VERSION = '2026.12.18.14';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
