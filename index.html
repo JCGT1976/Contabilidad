@@ -398,6 +398,9 @@
       <div class="tab" data-tab="polizas">
         <div class="tab-inner"><span class="tab-icon ti ti-file-text" aria-hidden="true"></span><span class="tab-lbl">P&oacute;lizas</span></div>
       </div>
+      <div class="tab" data-tab="reglas">
+        <div class="tab-inner"><span class="tab-icon ti ti-bolt" aria-hidden="true"></span><span class="tab-lbl">Reglas</span></div>
+      </div>
       <div class="tab" data-tab="periodos">
         <div class="tab-inner"><span class="tab-icon ti ti-calendar" aria-hidden="true"></span><span class="tab-lbl">Periodos</span></div>
       </div>
@@ -529,6 +532,41 @@
             </div>
             <div style="text-align:right"><button type="submit" style="padding:9px 20px;border:none;border-radius:8px;background:var(--success);color:#fff;font-weight:700;cursor:pointer;font-size:13px">&#128190; Guardar P&oacute;liza</button></div>
           </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: REGLAS DE CONTABILIZACIÓN ══ -->
+    <div class="view" data-view="reglas">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <div>
+            <div style="font-size:14px;font-weight:700">&#9889; Reglas de Contabilizaci&oacute;n</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Mapeo CFDI &rarr; P&oacute;liza &middot; Valida cuentas contra el cat&aacute;logo real</div>
+          </div>
+          <button onclick="cargarReglas()" style="padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">&#128260; Recargar</button>
+        </div>
+        <div id="reglasOutput"></div>
+      </div>
+    </div>
+
+    <!-- Modal editor de movimientos de regla -->
+    <div id="modalReglaEditor" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)cerrarModalRegla()">
+      <div style="background:var(--panel);border-radius:14px;width:100%;max-width:680px;max-height:88vh;overflow-y:auto;padding:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div>
+            <div style="font-size:14px;font-weight:700" id="modalReglaTitulo">Editar regla</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px" id="modalReglaSubtitulo"></div>
+          </div>
+          <button onclick="cerrarModalRegla()" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted)">&#10005;</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:var(--bg);border-radius:6px;border:1px solid var(--border)">
+          &#9432; Busca por c&oacute;digo o nombre. Campo verde = cuenta encontrada en el cat&aacute;logo de la empresa activa.
+        </div>
+        <div id="modalReglaMovimientos"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+          <button onclick="cerrarModalRegla()" style="padding:8px 20px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">Cancelar</button>
+          <button onclick="guardarRegla()" style="padding:8px 20px;border:none;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;cursor:pointer">&#128190; Guardar regla</button>
         </div>
       </div>
     </div>
@@ -1092,7 +1130,7 @@
 
 <script>
 // ==================== APP_VERSION (bump obligatorio en cada push) ====================
-const APP_VERSION = '2026.12.18.14';
+const APP_VERSION = '2026.12.22.1';
 
 // ==================== Supabase ====================
 const SUPABASE_URL = 'https://nzrzrbatcmzcmrmyrama.supabase.co';
@@ -1222,6 +1260,7 @@ function activateTab(target) {
   document.querySelectorAll('.view').forEach(function(v) { v.classList.toggle('active', v.dataset.view === target); });
   _activeTabName = target;
   if (target === 'xml')         initXmlTab();
+  if (target === 'reglas')      cargarReglas();
   if (target === 'polizas')     cargarEmpresasEnSelectores();
   if (target === 'periodos')    cargarEmpresasEnPeriodos();
   if (target === 'empresas')    cargarListaEmpresas();
@@ -2979,7 +3018,8 @@ var EMPRESA_COLORS = {
   3: { bg: 'linear-gradient(135deg,#002855,#0057B8)', border: '#3b82f6', label: '#93c5fd' },   // Internacional — institucional
   4: { bg: 'linear-gradient(135deg,#991b1b,#ef4444)', border: '#f87171', label: '#fecaca' },   // Boughts — rojo
   5: { bg: 'linear-gradient(135deg,#c2410c,#f97316)', border: '#fb923c', label: '#fed7aa' },   // Comercial — naranja
-  6: { bg: 'linear-gradient(135deg,#002855,#0057B8)', border: '#3b82f6', label: '#93c5fd' }    // Amir — institucional
+  6: { bg: 'linear-gradient(135deg,#002855,#0057B8)', border: '#3b82f6', label: '#93c5fd' },   // Amir — institucional
+  7: { bg: 'linear-gradient(135deg,#065f46,#059669)', border: '#10b981', label: '#6ee7b7' }    // Beyondmaq — teal/verde
 };
 var DEFAULT_COLOR = { bg: 'linear-gradient(135deg,#374151,#4b5563)', border: '#6b7280', label: '#9ca3af' };
 
@@ -3084,6 +3124,206 @@ window.generarConsolidadoGrupo = async function generarConsolidadoGrupo() {
 };
 
 var _activeTabName = 'xml';
+
+// ==================== REGLAS DE CONTABILIZACIÓN ====================
+
+var _reglaEditando = null; // { id, movimientos[] }
+var _ctaMapCache   = {};   // { codigo: nombre } — cache de cuentas validadas
+
+window.cargarReglas = async function cargarReglas() {
+  var empId = empActivaId();
+  var out   = document.getElementById('reglasOutput');
+  if (!out) return;
+  if (!empId) { out.innerHTML = noEmpresaMsg(); return; }
+
+  out.innerHTML = '<p style="color:var(--muted);font-size:13px">Cargando reglas...</p>';
+
+  // 1. Cargar reglas de la empresa activa
+  var r = await sb.from('cont_reglas_cfdi')
+    .select('id,nombre,tipo_cfdi,rfc_patron,es_generico,prioridad,activa,movimientos')
+    .eq('empresa_id', empId)
+    .order('tipo_cfdi').order('prioridad');
+  if (r.error) { out.innerHTML = '<p style="color:var(--danger)">Error: ' + r.error.message + '</p>'; return; }
+  if (!r.data || !r.data.length) { out.innerHTML = '<p style="color:var(--muted);padding:30px;text-align:center">Sin reglas para esta empresa.</p>'; return; }
+
+  // 2. Recoger todos los códigos de cuenta únicos
+  var codigosSet = new Set();
+  r.data.forEach(function(reg) {
+    (reg.movimientos || []).forEach(function(m) { if (m.cuenta) codigosSet.add(m.cuenta); });
+  });
+  var codigos = Array.from(codigosSet);
+
+  // 3. Validar contra catálogo real
+  var ctaRes = await sb.from('cont_catalogo_cuentas')
+    .select('codigo,nombre')
+    .eq('empresa_id', empId)
+    .in('codigo', codigos);
+  _ctaMapCache = {};
+  (ctaRes.data || []).forEach(function(c) { _ctaMapCache[c.codigo] = c.nombre; });
+
+  // 4. Renderizar
+  var TIPO_LABELS = { I:'I — Facturas emitidas', E:'E — Facturas recibidas', N:'N — Nómina', P:'P — Pagos' };
+  var BASE_LABELS = { subtotal:'Subtotal', iva_16:'IVA 16%', iva_8:'IVA 8%', total:'Total' };
+
+  var porTipo = {};
+  r.data.forEach(function(reg) {
+    if (!porTipo[reg.tipo_cfdi]) porTipo[reg.tipo_cfdi] = [];
+    porTipo[reg.tipo_cfdi].push(reg);
+  });
+
+  var html = '';
+  ['I','E','N','P'].forEach(function(tipo) {
+    var regs = porTipo[tipo];
+    if (!regs || !regs.length) return;
+    html += '<div style="margin-bottom:20px">';
+    html += '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);padding:6px 0;border-bottom:1px solid var(--border);margin-bottom:10px">' + (TIPO_LABELS[tipo] || tipo) + '</div>';
+    regs.forEach(function(reg) {
+      var movs = reg.movimientos || [];
+      var todosOk = movs.every(function(m){ return _ctaMapCache[m.cuenta]; });
+      var statusIco = todosOk ? '&#10003;' : '&#9888;';
+      var statusColor = todosOk ? '#6ee7b7' : '#fbbf24';
+      html += '<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px">';
+      // Header regla
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3)">';
+      html += '<div><span style="font-size:12px;font-weight:700;color:var(--text)">' + reg.nombre + '</span>';
+      html += (reg.rfc_patron ? ' <span style="font-size:10px;color:var(--muted);background:var(--bg);padding:1px 6px;border-radius:4px;border:0.5px solid var(--border)">' + reg.rfc_patron + '</span>' : '');
+      html += '</div>';
+      html += '<div style="display:flex;align-items:center;gap:8px">';
+      html += '<span style="font-size:12px;color:' + statusColor + '">' + statusIco + (todosOk ? ' Cuentas OK' : ' Revisar cuentas') + '</span>';
+      html += '<button onclick="abrirEditorRegla(\'' + reg.id + '\')" style="padding:4px 12px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--accent);font-size:11px;font-weight:700;cursor:pointer">Editar</button>';
+      html += '</div></div>';
+      // Movimientos
+      html += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">';
+      html += '<thead><tr style="background:var(--bg)"><th style="padding:6px 12px;text-align:left;color:var(--muted);font-weight:600">Tipo</th><th style="padding:6px 12px;text-align:left;color:var(--muted);font-weight:600">Código</th><th style="padding:6px 12px;text-align:left;color:var(--muted);font-weight:600">Nombre en catálogo</th><th style="padding:6px 12px;text-align:left;color:var(--muted);font-weight:600">Base</th><th style="padding:6px 12px;text-align:left;color:var(--muted);font-weight:600">Concepto</th></tr></thead><tbody>';
+      movs.forEach(function(m) {
+        var encontrada = !!_ctaMapCache[m.cuenta];
+        var ctaNombre = _ctaMapCache[m.cuenta] || '<em style="color:#fbbf24">⚠ No encontrada en catálogo</em>';
+        html += '<tr style="border-top:1px solid var(--border)">';
+        html += '<td style="padding:7px 12px"><span style="padding:2px 8px;border-radius:5px;font-weight:700;font-size:10px;' + (m.es_cargo ? 'background:rgba(59,130,246,.12);color:#60a5ff' : 'background:rgba(16,185,129,.12);color:#34d399') + '">' + (m.es_cargo ? 'DEBE' : 'HABER') + '</span></td>';
+        html += '<td style="padding:7px 12px;font-family:monospace;font-weight:700;color:' + (encontrada ? 'var(--accent)' : '#fbbf24') + '">' + (m.cuenta || '—') + '</td>';
+        html += '<td style="padding:7px 12px;color:' + (encontrada ? 'var(--text)' : '#fbbf24') + '">' + ctaNombre + '</td>';
+        html += '<td style="padding:7px 12px;color:var(--muted)">' + (BASE_LABELS[m.base] || m.base || '—') + '</td>';
+        html += '<td style="padding:7px 12px;color:var(--muted)">' + (m.concepto || '—') + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div>';
+    });
+    html += '</div>';
+  });
+
+  // Resumen de validación
+  var totalCuentas = codigos.length;
+  var cuentasOk = Object.keys(_ctaMapCache).length;
+  var cuentasFail = totalCuentas - cuentasOk;
+  var color = cuentasFail === 0 ? 'rgba(5,150,105,.08);border-color:rgba(5,150,105,.3);color:#6ee7b7' : 'rgba(251,191,36,.08);border-color:rgba(251,191,36,.3);color:#fbbf24';
+  html = '<div style="padding:10px 14px;border-radius:8px;font-size:12px;background:' + color + ';border:1px solid;margin-bottom:16px">' +
+    (cuentasFail === 0
+      ? '&#10003; Todas las cuentas (' + totalCuentas + ') existen en el catálogo de ' + (empresaActiva.nombre_corto) + '. El engine está listo.'
+      : '&#9888; ' + cuentasFail + ' de ' + totalCuentas + ' cuentas NO existen en el catálogo. Edita las reglas marcadas en amarillo.') +
+    '</div>' + html;
+
+  out.innerHTML = html;
+};
+
+// IDs de reglas indexadas para el editor
+var _reglasCache = [];
+
+window.abrirEditorRegla = async function abrirEditorRegla(reglaId) {
+  var empId = empActivaId();
+  if (!empId) return;
+
+  // Cargar regla si no está en cache
+  var r = await sb.from('cont_reglas_cfdi')
+    .select('id,nombre,tipo_cfdi,rfc_patron,movimientos')
+    .eq('id', reglaId).single();
+  if (r.error) { alert('Error: ' + r.error.message); return; }
+
+  _reglaEditando = { id: r.data.id, movimientos: JSON.parse(JSON.stringify(r.data.movimientos || [])) };
+
+  document.getElementById('modalReglaTitulo').textContent = r.data.nombre;
+  document.getElementById('modalReglaSubtitulo').textContent = 'Tipo: ' + r.data.tipo_cfdi + (r.data.rfc_patron ? ' · RFC: ' + r.data.rfc_patron : ' · Genérica');
+
+  var BASE_OPTS = ['subtotal','iva_16','iva_8','iva_0','iva_exento','total'].map(function(b){ return '<option value="' + b + '">' + b + '</option>'; }).join('');
+
+  var html = '<table style="width:100%;border-collapse:collapse;font-size:12px">';
+  html += '<thead><tr style="background:var(--bg3)"><th style="padding:7px 10px;text-align:left;color:var(--muted)">Tipo</th><th style="padding:7px 10px;text-align:left;color:var(--muted)">Cuenta</th><th style="padding:7px 10px;text-align:left;color:var(--muted)">Nombre</th><th style="padding:7px 10px;text-align:left;color:var(--muted)">Base</th><th style="padding:7px 10px;text-align:left;color:var(--muted)">Concepto</th></tr></thead><tbody>';
+
+  _reglaEditando.movimientos.forEach(function(m, idx) {
+    var ctaNombre = _ctaMapCache[m.cuenta] || '';
+    var ctaColor  = ctaNombre ? '#6ee7b7' : '#fbbf24';
+    html += '<tr style="border-top:1px solid var(--border)">';
+    // Tipo toggle
+    html += '<td style="padding:7px 8px"><select data-idx="' + idx + '" data-field="es_cargo" onchange="reglaMovChange(this)" style="padding:4px 6px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--text);font-size:11px">' +
+      '<option value="true"' + (m.es_cargo ? ' selected' : '') + '>DEBE</option>' +
+      '<option value="false"' + (!m.es_cargo ? ' selected' : '') + '>HABER</option>' +
+      '</select></td>';
+    // Cuenta input
+    html += '<td style="padding:7px 8px"><input type="text" data-idx="' + idx + '" data-field="cuenta" value="' + (m.cuenta||'') + '" oninput="reglaCuentaChange(this)" placeholder="Código" style="width:80px;padding:5px 7px;border:1px solid ' + (ctaNombre ? 'rgba(52,211,153,.5)' : 'rgba(251,191,36,.5)') + ';border-radius:5px;background:var(--bg);color:var(--text);font-size:12px;font-family:monospace"></td>';
+    // Nombre auto (readonly)
+    html += '<td style="padding:7px 8px;min-width:140px"><span id="ctaNom_' + idx + '" style="font-size:11px;color:' + ctaColor + '">' + (ctaNombre || (m.cuenta ? '⚠ No encontrada' : '—')) + '</span></td>';
+    // Base
+    html += '<td style="padding:7px 8px"><select data-idx="' + idx + '" data-field="base" onchange="reglaMovChange(this)" style="padding:4px 6px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--text);font-size:11px">' +
+      BASE_OPTS.replace('value="' + (m.base||'total') + '"', 'value="' + (m.base||'total') + '" selected') +
+      '</select></td>';
+    // Concepto
+    html += '<td style="padding:7px 8px"><input type="text" data-idx="' + idx + '" data-field="concepto" value="' + (m.concepto||'') + '" oninput="reglaMovChange(this)" style="width:140px;padding:5px 7px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--text);font-size:11px"></td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+
+  document.getElementById('modalReglaMovimientos').innerHTML = html;
+  document.getElementById('modalReglaEditor').style.display = 'flex';
+};
+
+window.reglaMovChange = function reglaMovChange(el) {
+  var idx   = parseInt(el.dataset.idx);
+  var field = el.dataset.field;
+  var val   = el.value;
+  if (field === 'es_cargo') val = (val === 'true');
+  _reglaEditando.movimientos[idx][field] = val;
+};
+
+window.reglaCuentaChange = async function reglaCuentaChange(el) {
+  var idx    = parseInt(el.dataset.idx);
+  var codigo = el.value.trim();
+  _reglaEditando.movimientos[idx].cuenta = codigo;
+  var nomEl  = document.getElementById('ctaNom_' + idx);
+  if (!codigo) { if (nomEl) nomEl.textContent = '—'; el.style.borderColor = 'rgba(255,255,255,.12)'; return; }
+  // Buscar en catálogo
+  if (_ctaMapCache[codigo] !== undefined) {
+    var nm = _ctaMapCache[codigo];
+    if (nomEl) { nomEl.textContent = nm || '⚠ No encontrada'; nomEl.style.color = nm ? '#6ee7b7' : '#fbbf24'; }
+    el.style.borderColor = nm ? 'rgba(52,211,153,.5)' : 'rgba(251,191,36,.5)';
+    return;
+  }
+  var empId = empActivaId();
+  var res = await sb.from('cont_catalogo_cuentas').select('codigo,nombre').eq('empresa_id', empId).eq('codigo', codigo).maybeSingle();
+  if (res.data) {
+    _ctaMapCache[codigo] = res.data.nombre;
+    if (nomEl) { nomEl.textContent = res.data.nombre; nomEl.style.color = '#6ee7b7'; }
+    el.style.borderColor = 'rgba(52,211,153,.5)';
+  } else {
+    _ctaMapCache[codigo] = '';
+    if (nomEl) { nomEl.textContent = '⚠ No encontrada en catálogo'; nomEl.style.color = '#fbbf24'; }
+    el.style.borderColor = 'rgba(251,191,36,.5)';
+  }
+};
+
+window.guardarRegla = async function guardarRegla() {
+  if (!_reglaEditando) return;
+  var r = await sb.from('cont_reglas_cfdi')
+    .update({ movimientos: _reglaEditando.movimientos })
+    .eq('id', _reglaEditando.id);
+  if (r.error) { alert('Error: ' + r.error.message); return; }
+  cerrarModalRegla();
+  _ctaMapCache = {}; // limpiar cache para re-validar
+  cargarReglas();
+};
+
+function cerrarModalRegla() {
+  document.getElementById('modalReglaEditor').style.display = 'none';
+  _reglaEditando = null;
+}
 
 function refreshCurrentTab() {
   var t = _activeTabName;
